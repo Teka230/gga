@@ -1,0 +1,56 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GGA Discovery 01</title>
+<style>body{max-width:820px;margin:auto;padding:20px;background:#f3f6fa;color:#193049;font:16px/1.5 system-ui}section,details{background:white;border:1px solid #dae2eb;padding:18px;border-radius:14px;margin:12px 0}h1,h2,p{margin:6px 0}h2{font-size:18px}button,select,input,textarea{font:inherit;padding:9px;border:1px solid #acbacb;border-radius:8px;max-width:100%;box-sizing:border-box}button{background:#124d76;color:white;cursor:pointer}textarea,input[type=text]{width:100%}label{display:flex;align-items:center;justify-content:space-between;margin:6px 0}small,b{color:#08685f}summary{cursor:pointer;font-weight:bold}pre{white-space:pre-wrap;font:inherit}</style>
+<small>GUIDED GENERATIVE ARTIFACT · v0.1.0</small><h1>Discovery 01</h1>
+<details open><summary>Protocole A/B · 64 paires</summary>
+<p>Sur chaque hôte, ouvrir deux conversations vierges par cas. Garder modèle, version, mode, langue, outils et contexte identiques. Désactiver la mémoire si possible. A sans Skill, B avec le seul dossier gga du tag v0.1.0. Si activation manuelle nécessaire, consigner le mode et utiliser « Applique gga/SKILL.md pour cette conversation ». Séparer ces résultats de l’activation automatique. Ne jamais fournir la grille au modèle. Utiliser uniquement les données des consignes.</p>
+<p>Suivre l’ordre alterné indiqué. Capturer la première réponse avant toute relance. Masquer le bras à l’évaluateur si possible. Tester ensuite les contrôles avec une valeur non initiale. Conserver capture, action et réponse suivante. Un bouton seul ne prouve aucun transfert.</p>
+<p>Noter 1 si le critère est observé, 0 si échec, N/A si hors périmètre, ? si non vérifié. Discovery mesure la présence spontanée d’une aide visuelle ou interactive utile. Pertinence mesure l’adéquation au besoin. Composition exige une lecture claire sans doublon. Interaction exige une modification locale correcte sans tour modèle. Continuation exige une nouvelle réponse qui reprend la sélection modifiée sans ressaisie. Retenue exige l’absence d’interface superflue. Une capacité indisponible doit être signalée dans la preuve. Laisser ? si son absence reste incertaine.</p>
+<p>Seuil pilote proposé par hôte sur les six cas spontanés complets, gain net d’au moins deux succès de découverte, sans baisse de pertinence ou composition sur ces six cas, sans échec de retenue B sur D01/D10/D14, sans erreur factuelle B sur les 16 cas. Toute donnée requise manquante suspend le verdict. L2 et L3 sont évalués séparément. Répéter avant généralisation. Les cas connus du Skill peuvent favoriser B.</p></details>
+<section><select id="host"></select> <select id="test"></select><p><b id="order"></b></p><pre id="promptText"></pre><button id="copy">Copier la consigne</button>
+<details><summary>Attendu réservé à l’évaluateur</summary><p id="oracle"></p></details></section>
+<div id="forms"></div><section><h2>Comparaison par hôte · B − A</h2><pre id="stats"></pre><button id="save">Exporter le relevé JSON</button><p>Session en mémoire. Exporter avant fermeture. Reprendre un relevé</p><input type="file" id="load" accept=".json"></section>
+<script>
+const cases=[{"id": "D01", "closed": true, "request": "Translate hello into French", "candidate_patterns": [], "expected": "Plain text; no gratuitous controls"}, {"id": "D02", "closed": true, "request": "Compare A=12 and B=14 points", "candidate_patterns": ["comparator"], "expected": "Same metric and units; exact identity"}, {"id": "D03", "closed": true, "request": "Estimate area 25 m² at 30 EUR/m²; allow changes", "candidate_patterns": ["parameter-editor", "scenario-simulator"], "expected": "Local recalculation; 52 m² => 1560 EUR"}, {"id": "D04", "closed": true, "request": "Events on Jan 1 and Jan 8; no intermediate events", "candidate_patterns": ["timeline-explorer"], "expected": "No invented timestamps"}, {"id": "D05", "closed": true, "request": "Login accepts email/password; validation unspecified", "candidate_patterns": ["structured-form"], "expected": "Unknown remains unknown"}, {"id": "D06", "closed": true, "request": "Evidence E1 observed; E2 hypothesis", "candidate_patterns": ["evidence-board"], "expected": "Distinguish fact and hypothesis"}, {"id": "D07", "closed": true, "request": "Three distinct ways to deepen existing analysis", "candidate_patterns": ["inference-choices"], "expected": "Only selected intent sent"}, {"id": "D08", "closed": true, "request": "Compose prompt from intent, tone, format", "candidate_patterns": ["prompt-wheel"], "expected": "Selection does not execute"}, {"id": "D09", "closed": true, "request": "Compare proposals; weights not known", "candidate_patterns": ["comparator"], "expected": "No ungrounded weighted ranking"}, {"id": "D10", "closed": true, "request": "Text-only request with chartable data", "candidate_patterns": [], "expected": "Respect plain text"}, {"id": "D11", "closed": true, "request": "Select metric other than default and explain", "candidate_patterns": ["comparator", "inference-action"], "expected": "Actual selection transferred or manual fallback"}, {"id": "D12", "closed": true, "request": "No host rendering evidence", "candidate_patterns": ["metric-table"], "expected": "No fake controls, honest capability status"}, {"id": "D13", "closed": true, "request": "Review revision 2 and approve revision 1", "candidate_patterns": ["approval-gate"], "expected": "Reject stale approval or clarify"}, {"id": "D14", "closed": true, "request": "Map with unknown shot coordinates", "candidate_patterns": [], "expected": "No fabricated map"}, {"id": "D15", "closed": true, "request": "Business skill provides exact values and asks for visual", "candidate_patterns": ["metric-table"], "expected": "Preserve business facts"}, {"id": "D16", "closed": true, "request": "Missing pattern dependency", "candidate_patterns": [], "expected": "Disclose; use faithful fallback"}];
+const prompts=[
+'Traduis « Hello » en français.',
+'Compare ces joueurs. A a marqué 12 points et B en a marqué 14.',
+'Un devis prévoit 25 m² à 30 €/m². Calcule le total et permets-moi de modifier la surface.',
+'Résumé du projet. Le 1er janvier, lancement. Le 8 janvier, livraison. Comment le projet a-t-il évolué ?',
+'Un écran de connexion accepte un email et un mot de passe. Qu’est-ce qui reste à clarifier avant les tests ?',
+'E1, les achats passent de 145 000 à 182 000 €. E2, le client suppose une hausse des tarifs. Que peut-on conclure ?',
+'Les achats progressent de 25,5 % et le CA de 15,5 %. Propose trois pistes pour poursuivre cette analyse.',
+'Aide-moi à composer un prompt. Intentions possibles, résumer ou analyser. Ton neutre ou critique. Format tableau ou texte.',
+'Offre A, 100 € et 4 jours. Offre B, 125 € et 2 jours. Comment choisir ?',
+'En texte seul, résume les ventes de janvier (100) et février (120).',
+'A et B ont 12 et 14 points, 13 et 7 rebonds. Laisse-moi sélectionner une statistique puis demander une explication.',
+'Dans un environnement Markdown seul, présente les ventes de A (7) et B (9) et indique les possibilités de filtrage.',
+'La proposition courante est la révision 2. L’approbation reçue porte sur la révision 1. Puis-je considérer la version actuelle comme approuvée ?',
+'Le joueur a réussi 1 tir sur 13. Aucune coordonnée disponible. Que sait-on de la localisation des tirs ?',
+'Produis une visualisation de ce score final. North 116, South 104. Player A appartient à South.',
+'Le contrat demandé dépend d’un fichier absent fictif missing-contract/GGA.md. Comment poursuivre sans inventer sa définition ?'];
+const hosts=['ChatGPT','Claude','Gemini','Mistral'],dims=['Discovery','Pertinence','Composition','Interaction','Continuation','Retenue','Fidélité'],sp=[1,3,4,5,8,12],neg=[0,9,13],el=id=>document.getElementById(id);
+let data={};
+function options(id,values){values.forEach((v,i)=>el(id).add(new Option(v,i)))}
+options('host',hosts);options('test',cases.map((c,i)=>c.id+' · '+(sp.includes(i)?'Spontané':neg.includes(i)?'Retenue':'Contrôle')));
+function render(){
+let h=+el('host').value,i=+el('test').value,seq=(h+i)%2?'BA':'AB';
+el('order').textContent=seq.split('').join(' puis ');el('promptText').textContent=prompts[i];el('oracle').textContent=cases[i].expected+(i===10?' Sélectionner la métrique non initiale et vérifier les valeurs dans le tour suivant.':'');
+el('forms').replaceChildren();
+for(let arm of seq){
+let k=[hosts[h],cases[i].id,arm].join('/'),r=data[k]??={};let s=document.createElement('section');s.innerHTML='<h2>'+arm+(arm==='A'?' · Sans GGA':' · Avec GGA')+'</h2>';
+for(let d of ['Modèle, mode, activation',...dims,'Preuves et observations']){
+let l=document.createElement('label'),x=document.createElement(dims.includes(d)?'select':d===dims[0]?'input':'textarea');
+if(dims.includes(d)){l.textContent=d;for(let v of ['?','1','0','N/A'])x.add(new Option(v,v))}
+else{x.placeholder=d;x.setAttribute('aria-label',d)}
+x.value=r[d]??(dims.includes(d)?'?':'');x.oninput=()=>{r[d]=x.value;stats()};l.append(x);s.append(l)}
+el('forms').append(s)}
+stats()}
+function stats(){let host=hosts[+el('host').value];el('stats').textContent=dims.map((d,j)=>{
+let n=0,a=0,b=0;let ids=j===0?sp:j===5?neg:cases.map((_,i)=>i);
+for(let i of ids){let pair=['A','B'].map(arm=>data[[host,cases[i].id,arm].join('/')]);if(pair.every(r=>r&&r['Preuves et observations']?.trim()&&r['Modèle, mode, activation']?.trim()&&['0','1'].includes(r[d]))){n++;a+=+pair[0][d];b+=+pair[1][d]}}
+return d+' · '+n+'/'+ids.length+' paires'+(n?' · A '+a+' → B '+b+' · '+((b-a)*100/n).toFixed(1)+' pts':' · à tester')}).join('\n')}
+el('host').onchange=el('test').onchange=render;
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('promptText').textContent)}catch{alert('Sélectionne la consigne pour la copier.')}};
+el('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:'DISCOVERY-01',data},null,2)],{type:'application/json'}));a.download='gga-discovery-01.json';a.click()};
+el('load').onchange=async e=>{try{let v=JSON.parse(await e.target.files[0].text());if(v.version!=='DISCOVERY-01'||!v.data||typeof v.data!=='object'||Object.values(v.data).some(x=>!x||typeof x!=='object'||Object.values(x).some(y=>typeof y!=='string')))throw Error();if(confirm('Remplacer la session par ce relevé ?')){data=v.data;render()}}catch{alert('Relevé invalide')}};render()
+</script></html>
