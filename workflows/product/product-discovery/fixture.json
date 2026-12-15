@@ -1,0 +1,18 @@
+{
+  "fixture_id": "product-discovery-demo-001",
+  "closed": true,
+  "inputs": {
+    "problem": "users abandon onboarding",
+    "user_evidence": null
+  },
+  "initial_state": {
+    "current_node": "frame",
+    "revision": 1,
+    "status": "active",
+    "unknowns": [
+      "target population evidence"
+    ],
+    "decisions": [],
+    "outputs": {}
+  }
+}

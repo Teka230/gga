@@ -1,0 +1,38 @@
+{
+  "fixture_id": "spatial-explorer-001",
+  "source": "synthetic closed benchmark",
+  "bounds": [
+    0,
+    10,
+    0,
+    10
+  ],
+  "unit": "m",
+  "zones": {
+    "left": [
+      0,
+      5
+    ],
+    "right": [
+      5,
+      10
+    ]
+  },
+  "points": [
+    {
+      "id": "p1",
+      "x": 2,
+      "y": 3
+    },
+    {
+      "id": "p2",
+      "x": 5,
+      "y": 4
+    },
+    {
+      "id": "p3",
+      "x": 9,
+      "y": 1
+    }
+  ]
+}

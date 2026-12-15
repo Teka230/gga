@@ -1,0 +1,146 @@
+{
+  "name": "product-discovery",
+  "version": "0.1.0",
+  "entry": "frame",
+  "terminal": [
+    "done",
+    "cancelled"
+  ],
+  "nodes": [
+    {
+      "id": "frame",
+      "kind": "artifact",
+      "gga": "structured-form@0.3.0",
+      "output": "problem statement",
+      "guard": "target population specified"
+    },
+    {
+      "id": "research",
+      "kind": "artifact",
+      "gga": "evidence-board@0.3.0",
+      "output": "evidence register",
+      "guard": "evidence assessed and uncertainty retained"
+    },
+    {
+      "id": "hypotheses",
+      "kind": "artifact",
+      "gga": "hypothesis-explorer@0.3.0",
+      "output": "testable hypotheses",
+      "guard": "hypotheses linked to evidence"
+    },
+    {
+      "id": "experiment",
+      "kind": "artifact",
+      "gga": "review-board@0.3.0",
+      "output": "experiment proposal",
+      "guard": "success metric and decision rule specified"
+    },
+    {
+      "id": "final-approval",
+      "kind": "decision",
+      "gga": "approval-gate@0.3.0",
+      "output": "explicit decision on experiment proposal",
+      "guard": "current revision explicitly approved"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "advance-frame",
+      "source": "frame",
+      "target": "research",
+      "trigger": "human",
+      "guard": "target population specified",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "problem statement"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-research",
+      "source": "research",
+      "target": "hypotheses",
+      "trigger": "inference",
+      "guard": "evidence assessed and uncertainty retained",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "evidence register"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-hypotheses",
+      "source": "hypotheses",
+      "target": "experiment",
+      "trigger": "inference",
+      "guard": "hypotheses linked to evidence",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "testable hypotheses"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-experiment",
+      "source": "experiment",
+      "target": "final-approval",
+      "trigger": "inference",
+      "guard": "success metric and decision rule specified",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "experiment proposal"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-final-approval",
+      "source": "final-approval",
+      "target": "done",
+      "trigger": "human",
+      "guard": "current revision explicitly approved",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "explicit decision on experiment proposal"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "revise-final-approval",
+      "source": "final-approval",
+      "target": "experiment",
+      "trigger": "human",
+      "guard": "explicit reject or request_changes on current revision",
+      "transfer": [
+        "feedback",
+        "revision"
+      ],
+      "failure": "stay"
+    }
+  ],
+  "global_transition": {
+    "id": "cancel",
+    "source": "any nonterminal",
+    "target": "cancelled",
+    "trigger": "human",
+    "guard": "explicit cancellation",
+    "transfer": [
+      "decision"
+    ],
+    "failure": "stay"
+  }
+}

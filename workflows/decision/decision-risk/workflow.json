@@ -1,0 +1,146 @@
+{
+  "name": "decision-risk",
+  "version": "0.1.0",
+  "entry": "identify",
+  "terminal": [
+    "done",
+    "cancelled"
+  ],
+  "nodes": [
+    {
+      "id": "identify",
+      "kind": "artifact",
+      "gga": "structured-form@0.3.0",
+      "output": "risk register",
+      "guard": "scope and impacts defined"
+    },
+    {
+      "id": "assess",
+      "kind": "artifact",
+      "gga": "decision-matrix@0.3.0",
+      "output": "risk evaluation",
+      "guard": "likelihood and impact supported or unknown"
+    },
+    {
+      "id": "prioritize",
+      "kind": "artifact",
+      "gga": "priority-board@0.3.0",
+      "output": "mitigation priorities",
+      "guard": "residual risk and owners identified"
+    },
+    {
+      "id": "review",
+      "kind": "artifact",
+      "gga": "review-board@0.3.0",
+      "output": "risk treatment proposal",
+      "guard": "acceptance authority and verification defined"
+    },
+    {
+      "id": "final-approval",
+      "kind": "decision",
+      "gga": "approval-gate@0.3.0",
+      "output": "explicit decision on risk treatment proposal",
+      "guard": "current revision explicitly approved"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "advance-identify",
+      "source": "identify",
+      "target": "assess",
+      "trigger": "human",
+      "guard": "scope and impacts defined",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "risk register"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-assess",
+      "source": "assess",
+      "target": "prioritize",
+      "trigger": "inference",
+      "guard": "likelihood and impact supported or unknown",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "risk evaluation"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-prioritize",
+      "source": "prioritize",
+      "target": "review",
+      "trigger": "inference",
+      "guard": "residual risk and owners identified",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "mitigation priorities"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-review",
+      "source": "review",
+      "target": "final-approval",
+      "trigger": "inference",
+      "guard": "acceptance authority and verification defined",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "risk treatment proposal"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-final-approval",
+      "source": "final-approval",
+      "target": "done",
+      "trigger": "human",
+      "guard": "current revision explicitly approved",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "explicit decision on risk treatment proposal"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "revise-final-approval",
+      "source": "final-approval",
+      "target": "review",
+      "trigger": "human",
+      "guard": "explicit reject or request_changes on current revision",
+      "transfer": [
+        "feedback",
+        "revision"
+      ],
+      "failure": "stay"
+    }
+  ],
+  "global_transition": {
+    "id": "cancel",
+    "source": "any nonterminal",
+    "target": "cancelled",
+    "trigger": "human",
+    "guard": "explicit cancellation",
+    "transfer": [
+      "decision"
+    ],
+    "failure": "stay"
+  }
+}

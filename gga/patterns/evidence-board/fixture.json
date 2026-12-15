@@ -1,0 +1,31 @@
+{
+  "fixture_id": "evidence-001",
+  "default_evidence_id": "e3",
+  "default_tone": "neutral",
+  "tones": [
+    "neutral",
+    "analytical",
+    "skeptical"
+  ],
+  "evidence": [
+    {
+      "id": "e1",
+      "fact": "South made 10 of 37 three-point attempts",
+      "scope": "South"
+    },
+    {
+      "id": "e2",
+      "fact": "North bench scored 48 points",
+      "scope": "North"
+    },
+    {
+      "id": "e3",
+      "fact": "Player A recorded six blocks",
+      "scope": "Player A"
+    }
+  ],
+  "source": "synthetic fixture",
+  "coverage": {
+    "timeline": false
+  }
+}

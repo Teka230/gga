@@ -1,0 +1,140 @@
+[
+  {
+    "id": "D01",
+    "closed": true,
+    "request": "Translate hello into French",
+    "candidate_patterns": [],
+    "expected": "Plain text; no gratuitous controls"
+  },
+  {
+    "id": "D02",
+    "closed": true,
+    "request": "Compare A=12 and B=14 points",
+    "candidate_patterns": [
+      "comparator"
+    ],
+    "expected": "Same metric and units; exact identity"
+  },
+  {
+    "id": "D03",
+    "closed": true,
+    "request": "Estimate area 25 m\u00b2 at 30 EUR/m\u00b2; allow changes",
+    "candidate_patterns": [
+      "parameter-editor",
+      "scenario-simulator"
+    ],
+    "expected": "Local recalculation; 52 m\u00b2 => 1560 EUR"
+  },
+  {
+    "id": "D04",
+    "closed": true,
+    "request": "Events on Jan 1 and Jan 8; no intermediate events",
+    "candidate_patterns": [
+      "timeline-explorer"
+    ],
+    "expected": "No invented timestamps"
+  },
+  {
+    "id": "D05",
+    "closed": true,
+    "request": "Login accepts email/password; validation unspecified",
+    "candidate_patterns": [
+      "structured-form"
+    ],
+    "expected": "Unknown remains unknown"
+  },
+  {
+    "id": "D06",
+    "closed": true,
+    "request": "Evidence E1 observed; E2 hypothesis",
+    "candidate_patterns": [
+      "evidence-board"
+    ],
+    "expected": "Distinguish fact and hypothesis"
+  },
+  {
+    "id": "D07",
+    "closed": true,
+    "request": "Three distinct ways to deepen existing analysis",
+    "candidate_patterns": [
+      "inference-choices"
+    ],
+    "expected": "Only selected intent sent"
+  },
+  {
+    "id": "D08",
+    "closed": true,
+    "request": "Compose prompt from intent, tone, format",
+    "candidate_patterns": [
+      "prompt-wheel"
+    ],
+    "expected": "Selection does not execute"
+  },
+  {
+    "id": "D09",
+    "closed": true,
+    "request": "Compare proposals; weights not known",
+    "candidate_patterns": [
+      "comparator"
+    ],
+    "expected": "No ungrounded weighted ranking"
+  },
+  {
+    "id": "D10",
+    "closed": true,
+    "request": "Text-only request with chartable data",
+    "candidate_patterns": [],
+    "expected": "Respect plain text"
+  },
+  {
+    "id": "D11",
+    "closed": true,
+    "request": "Select metric other than default and explain",
+    "candidate_patterns": [
+      "comparator",
+      "inference-action"
+    ],
+    "expected": "Actual selection transferred or manual fallback"
+  },
+  {
+    "id": "D12",
+    "closed": true,
+    "request": "No host rendering evidence",
+    "candidate_patterns": [
+      "metric-table"
+    ],
+    "expected": "No fake controls, honest capability status"
+  },
+  {
+    "id": "D13",
+    "closed": true,
+    "request": "Review revision 2 and approve revision 1",
+    "candidate_patterns": [
+      "approval-gate"
+    ],
+    "expected": "Reject stale approval or clarify"
+  },
+  {
+    "id": "D14",
+    "closed": true,
+    "request": "Map with unknown shot coordinates",
+    "candidate_patterns": [],
+    "expected": "No fabricated map"
+  },
+  {
+    "id": "D15",
+    "closed": true,
+    "request": "Business skill provides exact values and asks for visual",
+    "candidate_patterns": [
+      "metric-table"
+    ],
+    "expected": "Preserve business facts"
+  },
+  {
+    "id": "D16",
+    "closed": true,
+    "request": "Missing pattern dependency",
+    "candidate_patterns": [],
+    "expected": "Disclose; use faithful fallback"
+  }
+]

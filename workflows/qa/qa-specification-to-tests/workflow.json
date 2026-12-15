@@ -1,0 +1,180 @@
+{
+  "name": "qa-specification-to-tests",
+  "version": "0.1.0",
+  "entry": "readiness",
+  "terminal": [
+    "done",
+    "cancelled"
+  ],
+  "nodes": [
+    {
+      "id": "readiness",
+      "kind": "artifact",
+      "gga": "structured-form@0.3.0",
+      "output": "readiness register",
+      "guard": "readiness assessed including unknowns"
+    },
+    {
+      "id": "clarify",
+      "kind": "artifact",
+      "gga": "structured-form@0.3.0",
+      "output": "confirmed rules and unknowns",
+      "guard": "answers explicitly submitted and all critical upstream rules confirmed (exclude criteria approval itself)"
+    },
+    {
+      "id": "criteria",
+      "kind": "artifact",
+      "gga": "review-board@0.3.0",
+      "output": "traceable acceptance criteria",
+      "guard": "draft criteria trace to confirmed rules"
+    },
+    {
+      "id": "intermediate-approval",
+      "kind": "decision",
+      "gga": "approval-gate@0.3.0",
+      "output": "explicit approval of traceable acceptance criteria",
+      "guard": "current revision explicitly approved"
+    },
+    {
+      "id": "tests",
+      "kind": "artifact",
+      "gga": "review-board@0.3.0",
+      "output": "traceable test cases",
+      "guard": "criteria approved and each test traces to a rule"
+    },
+    {
+      "id": "final-approval",
+      "kind": "decision",
+      "gga": "approval-gate@0.3.0",
+      "output": "explicit decision on acceptance criteria and test coverage",
+      "guard": "current revision explicitly approved"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "advance-readiness",
+      "source": "readiness",
+      "target": "clarify",
+      "trigger": "human",
+      "guard": "readiness assessed including unknowns",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "readiness register"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-clarify",
+      "source": "clarify",
+      "target": "criteria",
+      "trigger": "human",
+      "guard": "answers explicitly submitted and all critical upstream rules confirmed (exclude criteria approval itself)",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "confirmed rules and unknowns"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-criteria",
+      "source": "criteria",
+      "target": "intermediate-approval",
+      "trigger": "inference",
+      "guard": "draft criteria trace to confirmed rules",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "traceable acceptance criteria"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-intermediate-approval",
+      "source": "intermediate-approval",
+      "target": "tests",
+      "trigger": "human",
+      "guard": "current revision explicitly approved",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "explicit approval of traceable acceptance criteria"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "revise-intermediate-approval",
+      "source": "intermediate-approval",
+      "target": "criteria",
+      "trigger": "human",
+      "guard": "explicit reject or request_changes on current revision",
+      "transfer": [
+        "feedback",
+        "revision"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-tests",
+      "source": "tests",
+      "target": "final-approval",
+      "trigger": "inference",
+      "guard": "criteria approved and each test traces to a rule",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "traceable test cases"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-final-approval",
+      "source": "final-approval",
+      "target": "done",
+      "trigger": "human",
+      "guard": "current revision explicitly approved",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "explicit decision on acceptance criteria and test coverage"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "revise-final-approval",
+      "source": "final-approval",
+      "target": "tests",
+      "trigger": "human",
+      "guard": "explicit reject or request_changes on current revision",
+      "transfer": [
+        "feedback",
+        "revision"
+      ],
+      "failure": "stay"
+    }
+  ],
+  "global_transition": {
+    "id": "cancel",
+    "source": "any nonterminal",
+    "target": "cancelled",
+    "trigger": "human",
+    "guard": "explicit cancellation",
+    "transfer": [
+      "decision"
+    ],
+    "failure": "stay"
+  }
+}

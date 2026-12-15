@@ -1,0 +1,16 @@
+{
+  "fixture_id": "choices-001",
+  "context_id": "qa-review-3",
+  "topic": "checkout regression",
+  "count": 4,
+  "facts": [
+    "HTTP 500 on checkout",
+    "Payment status unknown"
+  ],
+  "allowed_intents": [
+    "investigate",
+    "challenge",
+    "compare",
+    "plan"
+  ]
+}

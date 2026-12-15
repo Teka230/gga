@@ -1,0 +1,180 @@
+{
+  "name": "product-experiment",
+  "version": "0.1.0",
+  "entry": "design",
+  "terminal": [
+    "done",
+    "cancelled"
+  ],
+  "nodes": [
+    {
+      "id": "design",
+      "kind": "artifact",
+      "gga": "structured-form@0.3.0",
+      "output": "experiment design",
+      "guard": "metric baseline and decision rule defined"
+    },
+    {
+      "id": "review",
+      "kind": "artifact",
+      "gga": "review-board@0.3.0",
+      "output": "design proposal",
+      "guard": "measurement and guardrails reviewed"
+    },
+    {
+      "id": "intermediate-approval",
+      "kind": "decision",
+      "gga": "approval-gate@0.3.0",
+      "output": "explicit approval of design proposal",
+      "guard": "current revision explicitly approved"
+    },
+    {
+      "id": "results",
+      "kind": "artifact",
+      "gga": "metric-table@0.3.0",
+      "output": "observed result record",
+      "guard": "actual results supplied after design approval"
+    },
+    {
+      "id": "interpret",
+      "kind": "artifact",
+      "gga": "evidence-board@0.3.0",
+      "output": "conclusion and limitations",
+      "guard": "results evaluated against prespecified rule"
+    },
+    {
+      "id": "final-approval",
+      "kind": "decision",
+      "gga": "approval-gate@0.3.0",
+      "output": "explicit decision on experiment design and final interpretation",
+      "guard": "current revision explicitly approved"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "advance-design",
+      "source": "design",
+      "target": "review",
+      "trigger": "human",
+      "guard": "metric baseline and decision rule defined",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "experiment design"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-review",
+      "source": "review",
+      "target": "intermediate-approval",
+      "trigger": "inference",
+      "guard": "measurement and guardrails reviewed",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "design proposal"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-intermediate-approval",
+      "source": "intermediate-approval",
+      "target": "results",
+      "trigger": "human",
+      "guard": "current revision explicitly approved",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "explicit approval of design proposal"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "revise-intermediate-approval",
+      "source": "intermediate-approval",
+      "target": "review",
+      "trigger": "human",
+      "guard": "explicit reject or request_changes on current revision",
+      "transfer": [
+        "feedback",
+        "revision"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-results",
+      "source": "results",
+      "target": "interpret",
+      "trigger": "inference",
+      "guard": "actual results supplied after design approval",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "observed result record"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-interpret",
+      "source": "interpret",
+      "target": "final-approval",
+      "trigger": "inference",
+      "guard": "results evaluated against prespecified rule",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "conclusion and limitations"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-final-approval",
+      "source": "final-approval",
+      "target": "done",
+      "trigger": "human",
+      "guard": "current revision explicitly approved",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "explicit decision on experiment design and final interpretation"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "revise-final-approval",
+      "source": "final-approval",
+      "target": "interpret",
+      "trigger": "human",
+      "guard": "explicit reject or request_changes on current revision",
+      "transfer": [
+        "feedback",
+        "revision"
+      ],
+      "failure": "stay"
+    }
+  ],
+  "global_transition": {
+    "id": "cancel",
+    "source": "any nonterminal",
+    "target": "cancelled",
+    "trigger": "human",
+    "guard": "explicit cancellation",
+    "transfer": [
+      "decision"
+    ],
+    "failure": "stay"
+  }
+}

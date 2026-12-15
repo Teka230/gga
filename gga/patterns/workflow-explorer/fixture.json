@@ -1,0 +1,28 @@
+{
+  "fixture_id": "workflow-explorer-001",
+  "source": "synthetic closed benchmark",
+  "steps": [
+    {
+      "id": "s1",
+      "label": "Inspect",
+      "status": "done",
+      "requires": []
+    },
+    {
+      "id": "s2",
+      "label": "Review",
+      "status": "pending",
+      "requires": [
+        "s1"
+      ]
+    },
+    {
+      "id": "s3",
+      "label": "Deploy",
+      "status": "blocked",
+      "requires": [
+        "s2"
+      ]
+    }
+  ]
+}

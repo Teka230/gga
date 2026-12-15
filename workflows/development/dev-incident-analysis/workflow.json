@@ -1,0 +1,146 @@
+{
+  "name": "dev-incident-analysis",
+  "version": "0.1.0",
+  "entry": "timeline",
+  "terminal": [
+    "done",
+    "cancelled"
+  ],
+  "nodes": [
+    {
+      "id": "timeline",
+      "kind": "artifact",
+      "gga": "timeline-explorer@0.3.0",
+      "output": "event timeline",
+      "guard": "timestamps or explicit gaps recorded"
+    },
+    {
+      "id": "evidence",
+      "kind": "artifact",
+      "gga": "evidence-board@0.3.0",
+      "output": "evidence register",
+      "guard": "sources and missing logs recorded"
+    },
+    {
+      "id": "root",
+      "kind": "artifact",
+      "gga": "root-cause-explorer@0.3.0",
+      "output": "causal hypotheses",
+      "guard": "confidence and alternatives documented"
+    },
+    {
+      "id": "actions",
+      "kind": "artifact",
+      "gga": "priority-board@0.3.0",
+      "output": "mitigation and prevention plan",
+      "guard": "owners and verification criteria specified"
+    },
+    {
+      "id": "final-approval",
+      "kind": "decision",
+      "gga": "approval-gate@0.3.0",
+      "output": "explicit decision on RCA and action plan",
+      "guard": "current revision explicitly approved"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "advance-timeline",
+      "source": "timeline",
+      "target": "evidence",
+      "trigger": "inference",
+      "guard": "timestamps or explicit gaps recorded",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "event timeline"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-evidence",
+      "source": "evidence",
+      "target": "root",
+      "trigger": "inference",
+      "guard": "sources and missing logs recorded",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "evidence register"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-root",
+      "source": "root",
+      "target": "actions",
+      "trigger": "inference",
+      "guard": "confidence and alternatives documented",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "causal hypotheses"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-actions",
+      "source": "actions",
+      "target": "final-approval",
+      "trigger": "inference",
+      "guard": "owners and verification criteria specified",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "mitigation and prevention plan"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-final-approval",
+      "source": "final-approval",
+      "target": "done",
+      "trigger": "human",
+      "guard": "current revision explicitly approved",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "explicit decision on RCA and action plan"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "revise-final-approval",
+      "source": "final-approval",
+      "target": "actions",
+      "trigger": "human",
+      "guard": "explicit reject or request_changes on current revision",
+      "transfer": [
+        "feedback",
+        "revision"
+      ],
+      "failure": "stay"
+    }
+  ],
+  "global_transition": {
+    "id": "cancel",
+    "source": "any nonterminal",
+    "target": "cancelled",
+    "trigger": "human",
+    "guard": "explicit cancellation",
+    "transfer": [
+      "decision"
+    ],
+    "failure": "stay"
+  }
+}

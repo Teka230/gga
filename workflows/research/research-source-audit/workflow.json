@@ -1,0 +1,146 @@
+{
+  "name": "research-source-audit",
+  "version": "0.1.0",
+  "entry": "claim",
+  "terminal": [
+    "done",
+    "cancelled"
+  ],
+  "nodes": [
+    {
+      "id": "claim",
+      "kind": "artifact",
+      "gga": "structured-form@0.3.0",
+      "output": "claim register",
+      "guard": "claim scope defined"
+    },
+    {
+      "id": "provenance",
+      "kind": "artifact",
+      "gga": "relationship-graph@0.3.0",
+      "output": "source lineage",
+      "guard": "original evidence located or gap labeled"
+    },
+    {
+      "id": "assess",
+      "kind": "artifact",
+      "gga": "evidence-board@0.3.0",
+      "output": "credibility assessment",
+      "guard": "independence and limitations assessed"
+    },
+    {
+      "id": "report",
+      "kind": "artifact",
+      "gga": "review-board@0.3.0",
+      "output": "verified/unverified claim report",
+      "guard": "uncertainty retained"
+    },
+    {
+      "id": "final-approval",
+      "kind": "decision",
+      "gga": "approval-gate@0.3.0",
+      "output": "explicit decision on source audit",
+      "guard": "current revision explicitly approved"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "advance-claim",
+      "source": "claim",
+      "target": "provenance",
+      "trigger": "human",
+      "guard": "claim scope defined",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "claim register"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-provenance",
+      "source": "provenance",
+      "target": "assess",
+      "trigger": "inference",
+      "guard": "original evidence located or gap labeled",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "source lineage"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-assess",
+      "source": "assess",
+      "target": "report",
+      "trigger": "inference",
+      "guard": "independence and limitations assessed",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "credibility assessment"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-report",
+      "source": "report",
+      "target": "final-approval",
+      "trigger": "inference",
+      "guard": "uncertainty retained",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "verified/unverified claim report"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-final-approval",
+      "source": "final-approval",
+      "target": "done",
+      "trigger": "human",
+      "guard": "current revision explicitly approved",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "explicit decision on source audit"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "revise-final-approval",
+      "source": "final-approval",
+      "target": "report",
+      "trigger": "human",
+      "guard": "explicit reject or request_changes on current revision",
+      "transfer": [
+        "feedback",
+        "revision"
+      ],
+      "failure": "stay"
+    }
+  ],
+  "global_transition": {
+    "id": "cancel",
+    "source": "any nonterminal",
+    "target": "cancelled",
+    "trigger": "human",
+    "guard": "explicit cancellation",
+    "transfer": [
+      "decision"
+    ],
+    "failure": "stay"
+  }
+}

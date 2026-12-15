@@ -1,0 +1,19 @@
+{
+  "fixture_id": "qa-release-readiness-demo-001",
+  "closed": true,
+  "inputs": {
+    "passed": 18,
+    "failed": 2,
+    "blocker_status": null
+  },
+  "initial_state": {
+    "current_node": "coverage",
+    "revision": 1,
+    "status": "active",
+    "unknowns": [
+      "blocker disposition"
+    ],
+    "decisions": [],
+    "outputs": {}
+  }
+}

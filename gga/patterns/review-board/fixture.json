@@ -1,0 +1,18 @@
+{
+  "fixture_id": "review-board-001",
+  "source": "synthetic closed benchmark",
+  "proposal_id": "pr-1",
+  "revision": 2,
+  "changes": [
+    {
+      "id": "a",
+      "before": "timeout=10",
+      "after": "timeout=20"
+    },
+    {
+      "id": "b",
+      "before": "retry=1",
+      "after": "retry=3"
+    }
+  ]
+}

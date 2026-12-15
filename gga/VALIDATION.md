@@ -1,0 +1,1 @@
+Structural checks PASS: 25 pattern contracts (24 Core + Prompt Wheel), relative frontmatter GGA dependencies resolve, 16 discovery fixtures refer to existing patterns. Runtime/host conformance UNVERIFIED.

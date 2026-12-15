@@ -1,0 +1,18 @@
+{
+  "fixture_id": "dev-spec-to-plan-demo-001",
+  "closed": true,
+  "inputs": {
+    "feature": "CSV export",
+    "format": null
+  },
+  "initial_state": {
+    "current_node": "requirements",
+    "revision": 1,
+    "status": "active",
+    "unknowns": [
+      "CSV format"
+    ],
+    "decisions": [],
+    "outputs": {}
+  }
+}

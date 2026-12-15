@@ -1,0 +1,12 @@
+{
+  "surface_id":"prompt-wheel-demo","revision":"1","context_id":"demo-qa-001",
+  "context_text":"A login screen accepts email and password. No validation rules are supplied.",
+  "dimensions":[
+    {"id":"intent","label":"Intent","mode":"single","required":true,"options":[{"id":"analyse","label":"Analyze","fragment":"Analyze the requirements"},{"id":"test","label":"Test","fragment":"Generate test cases"}],"initial":["analyse"]},
+    {"id":"tone","label":"Tone","mode":"single","required":true,"options":[{"id":"neutral","label":"Neutral","fragment":"Neutral"},{"id":"critical","label":"Critical","fragment":"Critical"}],"initial":["neutral"]},
+    {"id":"constraints","label":"Constraints","mode":"multi","required":false,"options":[{"id":"unknowns","label":"Unknowns","fragment":"Identify missing requirements"},{"id":"evidence","label":"Evidence","fragment":"Separate facts and hypotheses"}],"initial":[]},
+    {"id":"format","label":"Format","mode":"single","required":true,"options":[{"id":"md","label":"Markdown","fragment":"Markdown"},{"id":"table","label":"Table","fragment":"Table"}],"initial":["md"]}
+  ],
+  "free_text":"","context_mutable":false,"external_data":false,
+  "action_id":"run-prompt","intent":"execute composed prompt"
+}

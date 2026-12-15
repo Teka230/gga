@@ -1,0 +1,23 @@
+{
+  "fixture_id": "priority-board-001",
+  "source": "synthetic closed benchmark",
+  "items": [
+    {
+      "id": "a",
+      "label": "Fix crash"
+    },
+    {
+      "id": "b",
+      "label": "Improve copy"
+    },
+    {
+      "id": "c",
+      "label": "Add tests"
+    }
+  ],
+  "order": [
+    "a",
+    "b",
+    "c"
+  ]
+}

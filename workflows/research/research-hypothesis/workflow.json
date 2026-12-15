@@ -1,0 +1,146 @@
+{
+  "name": "research-hypothesis",
+  "version": "0.1.0",
+  "entry": "observe",
+  "terminal": [
+    "done",
+    "cancelled"
+  ],
+  "nodes": [
+    {
+      "id": "observe",
+      "kind": "artifact",
+      "gga": "evidence-board@0.3.0",
+      "output": "observations",
+      "guard": "provenance recorded"
+    },
+    {
+      "id": "hypothesize",
+      "kind": "artifact",
+      "gga": "hypothesis-explorer@0.3.0",
+      "output": "competing hypotheses",
+      "guard": "alternatives explicit"
+    },
+    {
+      "id": "test",
+      "kind": "artifact",
+      "gga": "structured-form@0.3.0",
+      "output": "test design",
+      "guard": "falsification criteria specified"
+    },
+    {
+      "id": "interpret",
+      "kind": "artifact",
+      "gga": "review-board@0.3.0",
+      "output": "assessment",
+      "guard": "observed results supplied or conclusion remains inconclusive"
+    },
+    {
+      "id": "final-approval",
+      "kind": "decision",
+      "gga": "approval-gate@0.3.0",
+      "output": "explicit decision on hypothesis assessment",
+      "guard": "current revision explicitly approved"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "advance-observe",
+      "source": "observe",
+      "target": "hypothesize",
+      "trigger": "inference",
+      "guard": "provenance recorded",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "observations"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-hypothesize",
+      "source": "hypothesize",
+      "target": "test",
+      "trigger": "inference",
+      "guard": "alternatives explicit",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "competing hypotheses"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-test",
+      "source": "test",
+      "target": "interpret",
+      "trigger": "human",
+      "guard": "falsification criteria specified",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "test design"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-interpret",
+      "source": "interpret",
+      "target": "final-approval",
+      "trigger": "inference",
+      "guard": "observed results supplied or conclusion remains inconclusive",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "assessment"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-final-approval",
+      "source": "final-approval",
+      "target": "done",
+      "trigger": "human",
+      "guard": "current revision explicitly approved",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "explicit decision on hypothesis assessment"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "revise-final-approval",
+      "source": "final-approval",
+      "target": "interpret",
+      "trigger": "human",
+      "guard": "explicit reject or request_changes on current revision",
+      "transfer": [
+        "feedback",
+        "revision"
+      ],
+      "failure": "stay"
+    }
+  ],
+  "global_transition": {
+    "id": "cancel",
+    "source": "any nonterminal",
+    "target": "cancelled",
+    "trigger": "human",
+    "guard": "explicit cancellation",
+    "transfer": [
+      "decision"
+    ],
+    "failure": "stay"
+  }
+}

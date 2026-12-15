@@ -1,0 +1,24 @@
+{
+  "fixture_id": "root-cause-explorer-001",
+  "source": "synthetic closed benchmark",
+  "nodes": [
+    {
+      "id": "r",
+      "parent": null,
+      "label": "Checkout failure",
+      "status": "observed"
+    },
+    {
+      "id": "a",
+      "parent": "r",
+      "label": "API timeout",
+      "status": "hypothesis"
+    },
+    {
+      "id": "b",
+      "parent": "a",
+      "label": "Connection pool",
+      "status": "hypothesis"
+    }
+  ]
+}

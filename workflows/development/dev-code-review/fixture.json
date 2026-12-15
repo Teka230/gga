@@ -1,0 +1,18 @@
+{
+  "fixture_id": "dev-code-review-demo-001",
+  "closed": true,
+  "inputs": {
+    "change": "modify cache",
+    "diff": null
+  },
+  "initial_state": {
+    "current_node": "intake",
+    "revision": 1,
+    "status": "active",
+    "unknowns": [
+      "actual diff"
+    ],
+    "decisions": [],
+    "outputs": {}
+  }
+}

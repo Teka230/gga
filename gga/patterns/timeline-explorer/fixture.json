@@ -1,0 +1,22 @@
+{
+  "fixture_id": "timeline-explorer-001",
+  "source": "synthetic closed benchmark",
+  "events": [
+    {
+      "id": "t1",
+      "date": "2026-01-01",
+      "fact": "release"
+    },
+    {
+      "id": "t2",
+      "date": "2026-01-03",
+      "fact": "incident"
+    },
+    {
+      "id": "t3",
+      "date": "2026-01-05",
+      "fact": "fix"
+    }
+  ],
+  "timezone": "UTC"
+}

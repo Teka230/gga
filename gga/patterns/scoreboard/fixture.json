@@ -1,0 +1,17 @@
+{
+  "fixture_id": "scoreboard-001",
+  "source": "synthetic closed benchmark",
+  "entities": [
+    {
+      "id": "north",
+      "score": 116
+    },
+    {
+      "id": "south",
+      "score": 104
+    }
+  ],
+  "status": "final",
+  "unit": "points",
+  "default": "north"
+}

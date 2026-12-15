@@ -1,0 +1,18 @@
+{
+  "fixture_id": "qa-defect-triage-demo-001",
+  "closed": true,
+  "inputs": {
+    "symptom": "checkout freezes",
+    "reproduction": null
+  },
+  "initial_state": {
+    "current_node": "intake",
+    "revision": 1,
+    "status": "active",
+    "unknowns": [
+      "reproduction environment"
+    ],
+    "decisions": [],
+    "outputs": {}
+  }
+}

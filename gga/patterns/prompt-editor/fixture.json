@@ -1,0 +1,13 @@
+{
+  "fixture_id": "prompt-editor-001",
+  "source": "synthetic closed benchmark",
+  "template": "Summarize {{topic}} in {{format}}",
+  "variables": {
+    "topic": "incident",
+    "format": "bullets"
+  },
+  "required": [
+    "topic",
+    "format"
+  ]
+}

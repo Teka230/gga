@@ -1,0 +1,18 @@
+{
+  "fixture_id": "decision-risk-demo-001",
+  "closed": true,
+  "inputs": {
+    "risk": "supplier dependency",
+    "likelihood": null
+  },
+  "initial_state": {
+    "current_node": "identify",
+    "revision": 1,
+    "status": "active",
+    "unknowns": [
+      "likelihood evidence"
+    ],
+    "decisions": [],
+    "outputs": {}
+  }
+}

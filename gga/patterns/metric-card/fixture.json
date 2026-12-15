@@ -1,0 +1,9 @@
+{
+  "fixture_id": "metric-001",
+  "entity_id": "suite-a",
+  "metric_id": "pass-rate",
+  "value": 92,
+  "unit": "%",
+  "baseline": 85,
+  "source": "synthetic QA fixture"
+}

@@ -1,0 +1,146 @@
+{
+  "name": "decision-options",
+  "version": "0.1.0",
+  "entry": "frame",
+  "terminal": [
+    "done",
+    "cancelled"
+  ],
+  "nodes": [
+    {
+      "id": "frame",
+      "kind": "artifact",
+      "gga": "constraint-builder@0.3.0",
+      "output": "criteria and constraints",
+      "guard": "criteria defined"
+    },
+    {
+      "id": "compare",
+      "kind": "artifact",
+      "gga": "decision-matrix@0.3.0",
+      "output": "option comparison",
+      "guard": "weights and evidence known"
+    },
+    {
+      "id": "stress",
+      "kind": "artifact",
+      "gga": "scenario-simulator@0.3.0",
+      "output": "sensitivity analysis",
+      "guard": "assumptions and ranges specified"
+    },
+    {
+      "id": "recommend",
+      "kind": "artifact",
+      "gga": "review-board@0.3.0",
+      "output": "recommendation",
+      "guard": "tradeoffs and limitations recorded"
+    },
+    {
+      "id": "final-approval",
+      "kind": "decision",
+      "gga": "approval-gate@0.3.0",
+      "output": "explicit decision on selected option",
+      "guard": "current revision explicitly approved"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "advance-frame",
+      "source": "frame",
+      "target": "compare",
+      "trigger": "inference",
+      "guard": "criteria defined",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "criteria and constraints"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-compare",
+      "source": "compare",
+      "target": "stress",
+      "trigger": "inference",
+      "guard": "weights and evidence known",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "option comparison"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-stress",
+      "source": "stress",
+      "target": "recommend",
+      "trigger": "inference",
+      "guard": "assumptions and ranges specified",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "sensitivity analysis"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-recommend",
+      "source": "recommend",
+      "target": "final-approval",
+      "trigger": "inference",
+      "guard": "tradeoffs and limitations recorded",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "recommendation"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-final-approval",
+      "source": "final-approval",
+      "target": "done",
+      "trigger": "human",
+      "guard": "current revision explicitly approved",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "explicit decision on selected option"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "revise-final-approval",
+      "source": "final-approval",
+      "target": "recommend",
+      "trigger": "human",
+      "guard": "explicit reject or request_changes on current revision",
+      "transfer": [
+        "feedback",
+        "revision"
+      ],
+      "failure": "stay"
+    }
+  ],
+  "global_transition": {
+    "id": "cancel",
+    "source": "any nonterminal",
+    "target": "cancelled",
+    "trigger": "human",
+    "guard": "explicit cancellation",
+    "transfer": [
+      "decision"
+    ],
+    "failure": "stay"
+  }
+}

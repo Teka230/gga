@@ -1,0 +1,25 @@
+{
+  "fixture_id": "metric-table-001",
+  "source": "synthetic closed benchmark",
+  "columns": {
+    "duration_ms": "ms",
+    "status": "category"
+  },
+  "rows": [
+    {
+      "id": "r1",
+      "duration_ms": 90,
+      "status": "pass"
+    },
+    {
+      "id": "r2",
+      "duration_ms": 40,
+      "status": "fail"
+    },
+    {
+      "id": "r3",
+      "duration_ms": null,
+      "status": "fail"
+    }
+  ]
+}

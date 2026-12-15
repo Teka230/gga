@@ -1,0 +1,18 @@
+{
+  "fixture_id": "scenario-simulator-001",
+  "source": "synthetic closed benchmark",
+  "parameters": {
+    "quantity": {
+      "initial": 10,
+      "min": 1,
+      "max": 100
+    },
+    "unit_cost": {
+      "initial": 20,
+      "min": 1,
+      "max": 100
+    }
+  },
+  "formula": "quantity * unit_cost",
+  "unit": "EUR"
+}

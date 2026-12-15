@@ -1,0 +1,146 @@
+{
+  "name": "qa-defect-triage",
+  "version": "0.1.0",
+  "entry": "intake",
+  "terminal": [
+    "done",
+    "cancelled"
+  ],
+  "nodes": [
+    {
+      "id": "intake",
+      "kind": "artifact",
+      "gga": "structured-form@0.3.0",
+      "output": "defect record",
+      "guard": "symptom and environment recorded"
+    },
+    {
+      "id": "investigate",
+      "kind": "artifact",
+      "gga": "evidence-board@0.3.0",
+      "output": "reproduction evidence",
+      "guard": "reproduction result recorded including unknowns"
+    },
+    {
+      "id": "classify",
+      "kind": "artifact",
+      "gga": "priority-board@0.3.0",
+      "output": "severity and priority proposal",
+      "guard": "impact and urgency evidenced"
+    },
+    {
+      "id": "route",
+      "kind": "artifact",
+      "gga": "review-board@0.3.0",
+      "output": "routing proposal",
+      "guard": "owner and scope identified"
+    },
+    {
+      "id": "final-approval",
+      "kind": "decision",
+      "gga": "approval-gate@0.3.0",
+      "output": "explicit decision on triage and assignment proposal",
+      "guard": "current revision explicitly approved"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "advance-intake",
+      "source": "intake",
+      "target": "investigate",
+      "trigger": "human",
+      "guard": "symptom and environment recorded",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "defect record"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-investigate",
+      "source": "investigate",
+      "target": "classify",
+      "trigger": "inference",
+      "guard": "reproduction result recorded including unknowns",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "reproduction evidence"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-classify",
+      "source": "classify",
+      "target": "route",
+      "trigger": "inference",
+      "guard": "impact and urgency evidenced",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "severity and priority proposal"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-route",
+      "source": "route",
+      "target": "final-approval",
+      "trigger": "inference",
+      "guard": "owner and scope identified",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "routing proposal"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-final-approval",
+      "source": "final-approval",
+      "target": "done",
+      "trigger": "human",
+      "guard": "current revision explicitly approved",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "explicit decision on triage and assignment proposal"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "revise-final-approval",
+      "source": "final-approval",
+      "target": "route",
+      "trigger": "human",
+      "guard": "explicit reject or request_changes on current revision",
+      "transfer": [
+        "feedback",
+        "revision"
+      ],
+      "failure": "stay"
+    }
+  ],
+  "global_transition": {
+    "id": "cancel",
+    "source": "any nonterminal",
+    "target": "cancelled",
+    "trigger": "human",
+    "guard": "explicit cancellation",
+    "transfer": [
+      "decision"
+    ],
+    "failure": "stay"
+  }
+}

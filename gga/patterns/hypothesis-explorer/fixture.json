@@ -1,0 +1,28 @@
+{
+  "fixture_id": "hypothesis-explorer-001",
+  "source": "synthetic closed benchmark",
+  "evidence": {
+    "e1": "HTTP 500 after checkout",
+    "e2": "database health check passed"
+  },
+  "hypotheses": [
+    {
+      "id": "h1",
+      "claim": "database outage",
+      "status": "open",
+      "support": [
+        "e1"
+      ],
+      "against": [
+        "e2"
+      ]
+    },
+    {
+      "id": "h2",
+      "claim": "validation failure",
+      "status": "open",
+      "support": [],
+      "against": []
+    }
+  ]
+}

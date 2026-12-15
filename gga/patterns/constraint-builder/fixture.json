@@ -1,0 +1,29 @@
+{
+  "fixture_id": "constraint-builder-001",
+  "source": "synthetic closed benchmark",
+  "constraints": [
+    {
+      "id": "c1",
+      "field": "budget",
+      "op": "<=",
+      "value": 100,
+      "unit": "EUR",
+      "type": "hard"
+    },
+    {
+      "id": "c2",
+      "field": "budget",
+      "op": ">=",
+      "value": 50,
+      "unit": "EUR",
+      "type": "hard"
+    },
+    {
+      "id": "c3",
+      "field": "color",
+      "op": "=",
+      "value": "blue",
+      "type": "preference"
+    }
+  ]
+}

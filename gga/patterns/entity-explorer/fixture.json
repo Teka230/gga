@@ -1,0 +1,18 @@
+{
+  "fixture_id": "entity-explorer-001",
+  "source": "synthetic closed benchmark",
+  "entities": [
+    {
+      "id": "a",
+      "name": "Alex",
+      "category": "team-1",
+      "role": "QA"
+    },
+    {
+      "id": "b",
+      "name": "Alex",
+      "category": "team-2",
+      "role": null
+    }
+  ]
+}

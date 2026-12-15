@@ -1,0 +1,18 @@
+{
+  "fixture_id": "product-experiment-demo-001",
+  "closed": true,
+  "inputs": {
+    "hypothesis": "shorter onboarding improves completion",
+    "baseline": null
+  },
+  "initial_state": {
+    "current_node": "design",
+    "revision": 1,
+    "status": "active",
+    "unknowns": [
+      "baseline"
+    ],
+    "decisions": [],
+    "outputs": {}
+  }
+}

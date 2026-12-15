@@ -1,0 +1,28 @@
+{
+  "fixture_id": "compare-001",
+  "default_metric": "points",
+  "entities": [
+    {
+      "id": "a",
+      "label": "Player A",
+      "points": 12,
+      "rebounds": 13,
+      "blocks": 6,
+      "fg_pct": 7.7
+    },
+    {
+      "id": "b",
+      "label": "Player B",
+      "points": 14,
+      "rebounds": 7,
+      "blocks": 4,
+      "fg_pct": null
+    }
+  ],
+  "units": {
+    "points": "count",
+    "rebounds": "count",
+    "blocks": "count",
+    "fg_pct": "%"
+  }
+}

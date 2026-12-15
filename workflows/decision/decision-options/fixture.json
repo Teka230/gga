@@ -1,0 +1,21 @@
+{
+  "fixture_id": "decision-options-demo-001",
+  "closed": true,
+  "inputs": {
+    "options": [
+      "A",
+      "B"
+    ],
+    "weights": null
+  },
+  "initial_state": {
+    "current_node": "frame",
+    "revision": 1,
+    "status": "active",
+    "unknowns": [
+      "criteria weights"
+    ],
+    "decisions": [],
+    "outputs": {}
+  }
+}

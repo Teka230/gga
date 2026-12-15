@@ -1,0 +1,18 @@
+{
+  "fixture_id": "decision-scenario-demo-001",
+  "closed": true,
+  "inputs": {
+    "base_cost": 100,
+    "uncertainty_range": null
+  },
+  "initial_state": {
+    "current_node": "parameters",
+    "revision": 1,
+    "status": "active",
+    "unknowns": [
+      "uncertainty range"
+    ],
+    "decisions": [],
+    "outputs": {}
+  }
+}

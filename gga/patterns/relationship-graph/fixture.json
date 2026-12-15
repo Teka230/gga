@@ -1,0 +1,23 @@
+{
+  "fixture_id": "relationship-graph-001",
+  "source": "synthetic closed benchmark",
+  "nodes": [
+    "a",
+    "b",
+    "c"
+  ],
+  "edges": [
+    {
+      "id": "ab",
+      "from": "a",
+      "to": "b",
+      "type": "depends-on"
+    },
+    {
+      "id": "bc",
+      "from": "b",
+      "to": "c",
+      "type": "depends-on"
+    }
+  ]
+}

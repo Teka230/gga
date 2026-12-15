@@ -1,0 +1,22 @@
+{
+  "fixture_id": "structured-form-001",
+  "source": "synthetic closed benchmark",
+  "fields": [
+    {
+      "id": "kind",
+      "type": "enum",
+      "allowed": [
+        "remote",
+        "onsite"
+      ],
+      "default": "remote"
+    },
+    {
+      "id": "city",
+      "type": "string",
+      "required_when": {
+        "kind": "onsite"
+      }
+    }
+  ]
+}

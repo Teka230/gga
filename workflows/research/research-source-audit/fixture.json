@@ -1,0 +1,18 @@
+{
+  "fixture_id": "research-source-audit-demo-001",
+  "closed": true,
+  "inputs": {
+    "claim": "X increased by 20%",
+    "original_source": null
+  },
+  "initial_state": {
+    "current_node": "claim",
+    "revision": 1,
+    "status": "active",
+    "unknowns": [
+      "original source"
+    ],
+    "decisions": [],
+    "outputs": {}
+  }
+}

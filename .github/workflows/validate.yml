@@ -1,0 +1,33 @@
+name: Validate GGA contracts
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    # Private Actions minutes stay available for main and human pull requests.
+    # Agent branch prefixes do not start this job.
+    if: >-
+      ${{
+        !startsWith(github.head_ref, 'cursor/') &&
+        !startsWith(github.head_ref, 'agent/') &&
+        !startsWith(github.head_ref, 'codex/') &&
+        !startsWith(github.ref_name, 'cursor/') &&
+        !startsWith(github.ref_name, 'agent/') &&
+        !startsWith(github.ref_name, 'codex/')
+      }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate declarative contracts
+        run: python3 tools/validate_gga.py

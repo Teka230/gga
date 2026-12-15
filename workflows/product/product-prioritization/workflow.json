@@ -1,0 +1,146 @@
+{
+  "name": "product-prioritization",
+  "version": "0.1.0",
+  "entry": "intake",
+  "terminal": [
+    "done",
+    "cancelled"
+  ],
+  "nodes": [
+    {
+      "id": "intake",
+      "kind": "artifact",
+      "gga": "structured-form@0.3.0",
+      "output": "candidate register",
+      "guard": "candidate scope known"
+    },
+    {
+      "id": "score",
+      "kind": "artifact",
+      "gga": "decision-matrix@0.3.0",
+      "output": "scored candidates",
+      "guard": "weights and scores supported"
+    },
+    {
+      "id": "rank",
+      "kind": "artifact",
+      "gga": "priority-board@0.3.0",
+      "output": "ranked backlog",
+      "guard": "dependencies and capacity assessed"
+    },
+    {
+      "id": "plan",
+      "kind": "artifact",
+      "gga": "review-board@0.3.0",
+      "output": "roadmap proposal",
+      "guard": "tradeoffs and exclusions documented"
+    },
+    {
+      "id": "final-approval",
+      "kind": "decision",
+      "gga": "approval-gate@0.3.0",
+      "output": "explicit decision on roadmap proposal",
+      "guard": "current revision explicitly approved"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "advance-intake",
+      "source": "intake",
+      "target": "score",
+      "trigger": "human",
+      "guard": "candidate scope known",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "candidate register"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-score",
+      "source": "score",
+      "target": "rank",
+      "trigger": "inference",
+      "guard": "weights and scores supported",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "scored candidates"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-rank",
+      "source": "rank",
+      "target": "plan",
+      "trigger": "inference",
+      "guard": "dependencies and capacity assessed",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "ranked backlog"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-plan",
+      "source": "plan",
+      "target": "final-approval",
+      "trigger": "inference",
+      "guard": "tradeoffs and exclusions documented",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "roadmap proposal"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-final-approval",
+      "source": "final-approval",
+      "target": "done",
+      "trigger": "human",
+      "guard": "current revision explicitly approved",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "explicit decision on roadmap proposal"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "revise-final-approval",
+      "source": "final-approval",
+      "target": "plan",
+      "trigger": "human",
+      "guard": "explicit reject or request_changes on current revision",
+      "transfer": [
+        "feedback",
+        "revision"
+      ],
+      "failure": "stay"
+    }
+  ],
+  "global_transition": {
+    "id": "cancel",
+    "source": "any nonterminal",
+    "target": "cancelled",
+    "trigger": "human",
+    "guard": "explicit cancellation",
+    "transfer": [
+      "decision"
+    ],
+    "failure": "stay"
+  }
+}

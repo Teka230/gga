@@ -1,0 +1,18 @@
+{
+  "fixture_id": "dev-incident-analysis-demo-001",
+  "closed": true,
+  "inputs": {
+    "symptom": "API latency increased",
+    "logs": null
+  },
+  "initial_state": {
+    "current_node": "timeline",
+    "revision": 1,
+    "status": "active",
+    "unknowns": [
+      "incident logs"
+    ],
+    "decisions": [],
+    "outputs": {}
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "name": "decision-scenario",
+  "version": "0.1.0",
+  "entry": "parameters",
+  "terminal": [
+    "done",
+    "cancelled"
+  ],
+  "nodes": [
+    {
+      "id": "parameters",
+      "kind": "artifact",
+      "gga": "parameter-editor@0.3.0",
+      "output": "parameter register",
+      "guard": "units and bounds defined"
+    },
+    {
+      "id": "simulate",
+      "kind": "artifact",
+      "gga": "scenario-simulator@0.3.0",
+      "output": "scenario outcomes",
+      "guard": "formula and assumptions validated"
+    },
+    {
+      "id": "compare",
+      "kind": "artifact",
+      "gga": "comparator@0.3.0",
+      "output": "scenario comparison",
+      "guard": "common metrics and units used"
+    },
+    {
+      "id": "recommend",
+      "kind": "artifact",
+      "gga": "review-board@0.3.0",
+      "output": "scenario recommendation",
+      "guard": "sensitivity and caveats recorded"
+    },
+    {
+      "id": "final-approval",
+      "kind": "decision",
+      "gga": "approval-gate@0.3.0",
+      "output": "explicit decision on scenario selection",
+      "guard": "current revision explicitly approved"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "advance-parameters",
+      "source": "parameters",
+      "target": "simulate",
+      "trigger": "inference",
+      "guard": "units and bounds defined",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "parameter register"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-simulate",
+      "source": "simulate",
+      "target": "compare",
+      "trigger": "inference",
+      "guard": "formula and assumptions validated",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "scenario outcomes"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-compare",
+      "source": "compare",
+      "target": "recommend",
+      "trigger": "inference",
+      "guard": "common metrics and units used",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "scenario comparison"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-recommend",
+      "source": "recommend",
+      "target": "final-approval",
+      "trigger": "inference",
+      "guard": "sensitivity and caveats recorded",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "scenario recommendation"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-final-approval",
+      "source": "final-approval",
+      "target": "done",
+      "trigger": "human",
+      "guard": "current revision explicitly approved",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "explicit decision on scenario selection"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "revise-final-approval",
+      "source": "final-approval",
+      "target": "recommend",
+      "trigger": "human",
+      "guard": "explicit reject or request_changes on current revision",
+      "transfer": [
+        "feedback",
+        "revision"
+      ],
+      "failure": "stay"
+    }
+  ],
+  "global_transition": {
+    "id": "cancel",
+    "source": "any nonterminal",
+    "target": "cancelled",
+    "trigger": "human",
+    "guard": "explicit cancellation",
+    "transfer": [
+      "decision"
+    ],
+    "failure": "stay"
+  }
+}

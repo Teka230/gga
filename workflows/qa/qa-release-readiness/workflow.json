@@ -1,0 +1,146 @@
+{
+  "name": "qa-release-readiness",
+  "version": "0.1.0",
+  "entry": "coverage",
+  "terminal": [
+    "done",
+    "cancelled"
+  ],
+  "nodes": [
+    {
+      "id": "coverage",
+      "kind": "artifact",
+      "gga": "metric-table@0.3.0",
+      "output": "coverage register",
+      "guard": "test denominator known"
+    },
+    {
+      "id": "risks",
+      "kind": "artifact",
+      "gga": "evidence-board@0.3.0",
+      "output": "risk and failure register",
+      "guard": "critical failure disposition known"
+    },
+    {
+      "id": "recommend",
+      "kind": "artifact",
+      "gga": "decision-matrix@0.3.0",
+      "output": "go/no-go recommendation",
+      "guard": "release policy evaluated"
+    },
+    {
+      "id": "handoff",
+      "kind": "artifact",
+      "gga": "review-board@0.3.0",
+      "output": "release decision record",
+      "guard": "decision scope and residual risks recorded"
+    },
+    {
+      "id": "final-approval",
+      "kind": "decision",
+      "gga": "approval-gate@0.3.0",
+      "output": "explicit decision on release recommendation (not deployment)",
+      "guard": "current revision explicitly approved"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "advance-coverage",
+      "source": "coverage",
+      "target": "risks",
+      "trigger": "inference",
+      "guard": "test denominator known",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "coverage register"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-risks",
+      "source": "risks",
+      "target": "recommend",
+      "trigger": "inference",
+      "guard": "critical failure disposition known",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "risk and failure register"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-recommend",
+      "source": "recommend",
+      "target": "handoff",
+      "trigger": "inference",
+      "guard": "release policy evaluated",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "go/no-go recommendation"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-handoff",
+      "source": "handoff",
+      "target": "final-approval",
+      "trigger": "inference",
+      "guard": "decision scope and residual risks recorded",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "release decision record"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-final-approval",
+      "source": "final-approval",
+      "target": "done",
+      "trigger": "human",
+      "guard": "current revision explicitly approved",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "explicit decision on release recommendation (not deployment)"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "revise-final-approval",
+      "source": "final-approval",
+      "target": "handoff",
+      "trigger": "human",
+      "guard": "explicit reject or request_changes on current revision",
+      "transfer": [
+        "feedback",
+        "revision"
+      ],
+      "failure": "stay"
+    }
+  ],
+  "global_transition": {
+    "id": "cancel",
+    "source": "any nonterminal",
+    "target": "cancelled",
+    "trigger": "human",
+    "guard": "explicit cancellation",
+    "transfer": [
+      "decision"
+    ],
+    "failure": "stay"
+  }
+}

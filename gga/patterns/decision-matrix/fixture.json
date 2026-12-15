@@ -1,0 +1,24 @@
+{
+  "fixture_id": "decision-matrix-001",
+  "source": "synthetic closed benchmark",
+  "criteria": [
+    "quality",
+    "speed"
+  ],
+  "weights": {
+    "quality": 50,
+    "speed": 50
+  },
+  "alternatives": [
+    {
+      "id": "a",
+      "quality": 9,
+      "speed": 5
+    },
+    {
+      "id": "b",
+      "quality": 6,
+      "speed": 8
+    }
+  ]
+}

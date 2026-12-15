@@ -1,0 +1,12 @@
+{
+  "fixture_id": "approval-gate-001",
+  "source": "synthetic closed benchmark",
+  "proposal_id": "plan-7",
+  "revision": 4,
+  "scope": "review synthetic deployment plan only",
+  "decisions": [
+    "approve",
+    "reject",
+    "request-changes"
+  ]
+}

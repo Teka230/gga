@@ -1,0 +1,3 @@
+# Continuation
+Inference Paths = inference-choices pattern: distinct useful future intents, not a workflow graph or automatic execution. Inference Action = one explicit contextual continuation.
+Each action carries stable action ID, surface ID/revision, selected entity/metric/filter/parameters as applicable, user intent and needed context. Serialize actual state at click. No invented defaults, no irreversible effect from approval alone. New turn checks identity/revision when available, validates state, asks only for missing blocking facts. If free-text messages don't carry state disclose; manual fallback asks user to name selection or copy context. Never claim persistence, delivery or execution without evidence. Distinguish Copy from Run.

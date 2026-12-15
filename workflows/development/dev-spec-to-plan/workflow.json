@@ -1,0 +1,146 @@
+{
+  "name": "dev-spec-to-plan",
+  "version": "0.1.0",
+  "entry": "requirements",
+  "terminal": [
+    "done",
+    "cancelled"
+  ],
+  "nodes": [
+    {
+      "id": "requirements",
+      "kind": "artifact",
+      "gga": "structured-form@0.3.0",
+      "output": "requirements register",
+      "guard": "scope and format confirmed"
+    },
+    {
+      "id": "design",
+      "kind": "artifact",
+      "gga": "relationship-graph@0.3.0",
+      "output": "component dependency proposal",
+      "guard": "interfaces and constraints assessed"
+    },
+    {
+      "id": "plan",
+      "kind": "artifact",
+      "gga": "priority-board@0.3.0",
+      "output": "ordered implementation tasks",
+      "guard": "dependencies and acceptance checks mapped"
+    },
+    {
+      "id": "review",
+      "kind": "artifact",
+      "gga": "review-board@0.3.0",
+      "output": "implementation plan",
+      "guard": "risks and testing recorded"
+    },
+    {
+      "id": "final-approval",
+      "kind": "decision",
+      "gga": "approval-gate@0.3.0",
+      "output": "explicit decision on implementation plan (not execution)",
+      "guard": "current revision explicitly approved"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "advance-requirements",
+      "source": "requirements",
+      "target": "design",
+      "trigger": "human",
+      "guard": "scope and format confirmed",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "requirements register"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-design",
+      "source": "design",
+      "target": "plan",
+      "trigger": "inference",
+      "guard": "interfaces and constraints assessed",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "component dependency proposal"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-plan",
+      "source": "plan",
+      "target": "review",
+      "trigger": "inference",
+      "guard": "dependencies and acceptance checks mapped",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "ordered implementation tasks"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-review",
+      "source": "review",
+      "target": "final-approval",
+      "trigger": "inference",
+      "guard": "risks and testing recorded",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "implementation plan"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-final-approval",
+      "source": "final-approval",
+      "target": "done",
+      "trigger": "human",
+      "guard": "current revision explicitly approved",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "explicit decision on implementation plan (not execution)"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "revise-final-approval",
+      "source": "final-approval",
+      "target": "review",
+      "trigger": "human",
+      "guard": "explicit reject or request_changes on current revision",
+      "transfer": [
+        "feedback",
+        "revision"
+      ],
+      "failure": "stay"
+    }
+  ],
+  "global_transition": {
+    "id": "cancel",
+    "source": "any nonterminal",
+    "target": "cancelled",
+    "trigger": "human",
+    "guard": "explicit cancellation",
+    "transfer": [
+      "decision"
+    ],
+    "failure": "stay"
+  }
+}

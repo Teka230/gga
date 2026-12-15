@@ -1,0 +1,26 @@
+{
+  "fixture_id": "params-001",
+  "parameters": {
+    "surface_m2": {
+      "initial": 25,
+      "min": 10,
+      "max": 100,
+      "step": 1
+    },
+    "unit_price_eur_per_m2": {
+      "initial": 40,
+      "min": 20,
+      "max": 80,
+      "step": 1
+    },
+    "extra_cost_eur": {
+      "initial": 0,
+      "allowed": [
+        0,
+        120
+      ]
+    }
+  },
+  "formula": "surface_m2 * unit_price_eur_per_m2 + extra_cost_eur",
+  "action": "optimize"
+}

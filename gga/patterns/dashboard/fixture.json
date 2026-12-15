@@ -1,0 +1,19 @@
+{
+  "fixture_id": "dashboard-001",
+  "source": "synthetic closed benchmark",
+  "records": [
+    {
+      "id": "a",
+      "group": "web",
+      "tests": 20,
+      "failures": 2
+    },
+    {
+      "id": "b",
+      "group": "mobile",
+      "tests": 30,
+      "failures": 6
+    }
+  ],
+  "default": "all"
+}

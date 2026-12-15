@@ -1,0 +1,146 @@
+{
+  "name": "research-evidence-synthesis",
+  "version": "0.1.0",
+  "entry": "scope",
+  "terminal": [
+    "done",
+    "cancelled"
+  ],
+  "nodes": [
+    {
+      "id": "scope",
+      "kind": "artifact",
+      "gga": "structured-form@0.3.0",
+      "output": "research question and inclusion rules",
+      "guard": "scope defined"
+    },
+    {
+      "id": "screen",
+      "kind": "artifact",
+      "gga": "evidence-board@0.3.0",
+      "output": "included/excluded source register",
+      "guard": "actual sources assessed"
+    },
+    {
+      "id": "compare",
+      "kind": "artifact",
+      "gga": "metric-table@0.3.0",
+      "output": "comparable findings",
+      "guard": "units and limitations documented"
+    },
+    {
+      "id": "synthesis",
+      "kind": "artifact",
+      "gga": "review-board@0.3.0",
+      "output": "qualified synthesis",
+      "guard": "claims trace to sources"
+    },
+    {
+      "id": "final-approval",
+      "kind": "decision",
+      "gga": "approval-gate@0.3.0",
+      "output": "explicit decision on synthesis",
+      "guard": "current revision explicitly approved"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "advance-scope",
+      "source": "scope",
+      "target": "screen",
+      "trigger": "human",
+      "guard": "scope defined",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "research question and inclusion rules"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-screen",
+      "source": "screen",
+      "target": "compare",
+      "trigger": "inference",
+      "guard": "actual sources assessed",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "included/excluded source register"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-compare",
+      "source": "compare",
+      "target": "synthesis",
+      "trigger": "inference",
+      "guard": "units and limitations documented",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "comparable findings"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-synthesis",
+      "source": "synthesis",
+      "target": "final-approval",
+      "trigger": "inference",
+      "guard": "claims trace to sources",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "qualified synthesis"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-final-approval",
+      "source": "final-approval",
+      "target": "done",
+      "trigger": "human",
+      "guard": "current revision explicitly approved",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "explicit decision on synthesis"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "revise-final-approval",
+      "source": "final-approval",
+      "target": "synthesis",
+      "trigger": "human",
+      "guard": "explicit reject or request_changes on current revision",
+      "transfer": [
+        "feedback",
+        "revision"
+      ],
+      "failure": "stay"
+    }
+  ],
+  "global_transition": {
+    "id": "cancel",
+    "source": "any nonterminal",
+    "target": "cancelled",
+    "trigger": "human",
+    "guard": "explicit cancellation",
+    "transfer": [
+      "decision"
+    ],
+    "failure": "stay"
+  }
+}

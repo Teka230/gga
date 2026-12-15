@@ -1,0 +1,21 @@
+{
+  "fixture_id": "product-prioritization-demo-001",
+  "closed": true,
+  "inputs": {
+    "items": [
+      "search",
+      "onboarding"
+    ],
+    "effort": null
+  },
+  "initial_state": {
+    "current_node": "intake",
+    "revision": 1,
+    "status": "active",
+    "unknowns": [
+      "effort estimates"
+    ],
+    "decisions": [],
+    "outputs": {}
+  }
+}

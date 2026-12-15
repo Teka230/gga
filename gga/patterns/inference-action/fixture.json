@@ -1,0 +1,10 @@
+{
+  "fixture_id": "action-001",
+  "context_id": "incident-7",
+  "action": "explain",
+  "label": "Explain incident",
+  "intent": "Explain observed failure",
+  "facts": [
+    "HTTP 500 after checkout"
+  ]
+}

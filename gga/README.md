@@ -1,0 +1,4 @@
+# GGA Skill v0.1.0
+Standalone portable Agent Skill source distribution. 24 unchanged Core patterns plus optional Prompt Wheel. No installation, MCP or runtime required for manual invocation. Extract the archive and give the gga directory to an agent with file access; alternatively provide its contents in supported attachment form. For host-native Skill installation follow host-specific mechanisms; this archive does not install itself or guarantee automatic activation.
+Manual invocation: “Read gga/SKILL.md. Apply it as a transversal response-design skill for this conversation. Use native capabilities proactively when useful, keep prose when appropriate, and preserve actual state in explicit inference actions.”
+For persistent activation, reference the skill in host-supported project/agent instructions where available. Do not override higher-priority instructions or explicit text-only preferences.

@@ -1,0 +1,18 @@
+{
+  "fixture_id": "research-evidence-synthesis-demo-001",
+  "closed": true,
+  "inputs": {
+    "question": "Does intervention X improve Y?",
+    "sources": null
+  },
+  "initial_state": {
+    "current_node": "scope",
+    "revision": 1,
+    "status": "active",
+    "unknowns": [
+      "source material"
+    ],
+    "decisions": [],
+    "outputs": {}
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "name": "dev-code-review",
+  "version": "0.1.0",
+  "entry": "intake",
+  "terminal": [
+    "done",
+    "cancelled"
+  ],
+  "nodes": [
+    {
+      "id": "intake",
+      "kind": "artifact",
+      "gga": "structured-form@0.3.0",
+      "output": "change scope",
+      "guard": "actual diff supplied"
+    },
+    {
+      "id": "inspect",
+      "kind": "artifact",
+      "gga": "review-board@0.3.0",
+      "output": "findings with line references",
+      "guard": "findings grounded in diff"
+    },
+    {
+      "id": "risk",
+      "kind": "artifact",
+      "gga": "decision-matrix@0.3.0",
+      "output": "risk assessment",
+      "guard": "severity rationale recorded"
+    },
+    {
+      "id": "recommend",
+      "kind": "artifact",
+      "gga": "review-board@0.3.0",
+      "output": "review disposition",
+      "guard": "blocking findings resolved or rejection recommended"
+    },
+    {
+      "id": "final-approval",
+      "kind": "decision",
+      "gga": "approval-gate@0.3.0",
+      "output": "explicit decision on review disposition (not merge)",
+      "guard": "current revision explicitly approved"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "advance-intake",
+      "source": "intake",
+      "target": "inspect",
+      "trigger": "human",
+      "guard": "actual diff supplied",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "change scope"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-inspect",
+      "source": "inspect",
+      "target": "risk",
+      "trigger": "inference",
+      "guard": "findings grounded in diff",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "findings with line references"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-risk",
+      "source": "risk",
+      "target": "recommend",
+      "trigger": "inference",
+      "guard": "severity rationale recorded",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "risk assessment"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-recommend",
+      "source": "recommend",
+      "target": "final-approval",
+      "trigger": "inference",
+      "guard": "blocking findings resolved or rejection recommended",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "review disposition"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "advance-final-approval",
+      "source": "final-approval",
+      "target": "done",
+      "trigger": "human",
+      "guard": "current revision explicitly approved",
+      "transfer": [
+        "accepted_outputs",
+        "unknowns",
+        "decisions",
+        "revision",
+        "explicit decision on review disposition (not merge)"
+      ],
+      "failure": "stay"
+    },
+    {
+      "id": "revise-final-approval",
+      "source": "final-approval",
+      "target": "recommend",
+      "trigger": "human",
+      "guard": "explicit reject or request_changes on current revision",
+      "transfer": [
+        "feedback",
+        "revision"
+      ],
+      "failure": "stay"
+    }
+  ],
+  "global_transition": {
+    "id": "cancel",
+    "source": "any nonterminal",
+    "target": "cancelled",
+    "trigger": "human",
+    "guard": "explicit cancellation",
+    "transfer": [
+      "decision"
+    ],
+    "failure": "stay"
+  }
+}

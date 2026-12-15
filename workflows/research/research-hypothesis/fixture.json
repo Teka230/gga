@@ -1,0 +1,18 @@
+{
+  "fixture_id": "research-hypothesis-demo-001",
+  "closed": true,
+  "inputs": {
+    "observation": "usage rose after change",
+    "comparison": null
+  },
+  "initial_state": {
+    "current_node": "observe",
+    "revision": 1,
+    "status": "active",
+    "unknowns": [
+      "comparison data"
+    ],
+    "decisions": [],
+    "outputs": {}
+  }
+}

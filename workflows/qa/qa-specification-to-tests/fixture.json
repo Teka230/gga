@@ -1,0 +1,19 @@
+{
+  "fixture_id": "qa-specification-to-tests-demo-001",
+  "closed": true,
+  "inputs": {
+    "feature": "login",
+    "known": "email and password fields",
+    "validation": null
+  },
+  "initial_state": {
+    "current_node": "readiness",
+    "revision": 1,
+    "status": "active",
+    "unknowns": [
+      "email validation"
+    ],
+    "decisions": [],
+    "outputs": {}
+  }
+}
