@@ -21,15 +21,27 @@ uses:
 
 This composite is the reading surface for one generation about one subject.
 
-The producing turn states the subject, the topics it generates from that subject, and the individual link that ties each topic to the subject. The surface then lets the reader explore those links locally and carry a chosen subset into the next turn.
+The producing turn states the subject, the topics it generates from that subject, the link from each topic to the subject, and one declared link for every pair of topics. The surface then lets the reader open any pair and read that link. It does not leave a topic pair unlinked for the reader to discover as `link: null`.
 
-1. **Read the subject and its links (L0–L1):** Show the subject once, each generated topic, and the link that attaches that topic to the subject (`verb` and `rationale`). Count topics, subject links, and any extra topic–topic links separately. A topic with no link to the subject is excluded and disclosed. It is not an isolated part of the subject.
-2. **Explore the links (L2):** Open a topic to read its link to the subject. Open two topics to read a topic–topic link when the generation stated one, or an explicit `link: null` when it did not. Exploration does not call the model and does not invent a link.
+1. **Read the subject and its links (L0–L1):** Show the subject once, each generated topic, and the link that attaches that topic to the subject (`verb` and `rationale`). Count topics, subject links, and topic–topic links separately. The topic–topic count MUST equal the number of unordered pairs. A topic with no link to the subject is excluded and disclosed. It is not an isolated part of the subject.
+2. **Explore each pair (L2):** Open a topic to read its link to the subject. Open two topics to read the one link the generation wrote for that pair: `verb`, `rationale`, `handoff`, and `example`. Exploration does not call the model. If that link is missing, name the pair as a generation gap. Do not render a normal `No recorded link`, and do not invent the rationale, the handoff, or the example locally.
 3. **Continue (L3):** Select topics. The subject stays the context of the submission. Attach an optional instruction and launch the next turn with the captured links.
 
 The composite governs that generation's presentation, local exploration, and state projection. It does not retrieve domain evidence, rank topics, or perform external actions. A generated statement is `derived` unless its provenance supports `fact`. No custom MCP server or proprietary renderer is required.
 
-Use it when a response should open a subject into topics and let the user read how each topic attaches to that subject. Do not use it for a single answer, an unlinked list, or a corpus that is not one generation about one subject.
+Use it when a response should open a subject into topics and let the user read the generated link of every pair. Do not use it for a single answer, an unlinked list, or a corpus that is not one generation about one subject.
+
+### What the producing agent writes
+
+In the same turn that creates the topics, write every link. Do not stop after the topics and hope the surface will relate them.
+
+1. Write the subject.
+2. Write each topic.
+3. For each topic, write one link to the subject with a `verb` and a non-empty `rationale`.
+4. For every unordered pair of topics, write exactly one link. That link MUST carry a `verb`, a non-empty `rationale`, a `handoff` with both `from` and `to`, and a non-empty `example`.
+5. Mark these generated statements `derived` unless a provenance supports `fact`.
+
+With `n` topics, the generation contains `n` subject links and `n × (n − 1) / 2` topic–topic links. A pair left without that record is an incomplete generation, not an unlinked finding.
 
 ---
 
@@ -46,7 +58,7 @@ All records MUST be normalized by stable string `id` before display. Positional 
 | `source_id` | `string` | Optional | Identifier of the upstream corpus, tool run, or card set. |
 | `subject` | `Subject` | **Required** | The single subject of this generation. |
 | `findings` | `Finding[]` | **Required** | The generated topics. Distinct `id`s. MUST NOT reuse `subject.id`. Empty means the generation produced no topic: disclose that and do not draw the subject as if it had links. |
-| `links` | `Link[]` | **Required** | Every topic MUST have at least one link whose ends are `subject.id` and that topic's `id`. That link's `rationale` is required and is the individual link to the subject. Other links may join two topics only when the generation stated them. Every endpoint MUST be `subject.id` or a `Finding.id`. |
+| `links` | `Link[]` | **Required** | One subject link per topic, plus exactly one link per unordered topic pair. Every endpoint MUST be `subject.id` or a `Finding.id`. |
 | `relation_types` | `RelationType[]` | Optional | Explicit taxonomy of allowed link types. If omitted, derived strictly from the distinct `type` values present in `links`. |
 | `groups` | `Group[]` | Optional | Domain, theme, or cluster metadata referenced by `Finding.group`. |
 | `turn_context` | `object` | Optional | Read-only summary of the prior turn intent or upstream filter that produced `findings`. |
@@ -83,14 +95,15 @@ All records MUST be normalized by stable string `id` before display. Positional 
 | `type` | `string` | **Required** | Relationship category (e.g., `flow`, `complement`, `overlap`, `contradicts`, `depends_on`). |
 | `direction` | `"directed" \| "undirected"` | **Required** | Determines arrow vs. bidirectional encoding. |
 | `verb` | `string` | **Required** | Active short predicate describing the relation (e.g., `feeds`, `complements`, `overlaps`). |
-| `handoff` | `{ from?: string, to?: string } \| null` | Optional | Explicit alignment between source output and target input when applicable. |
-| `rationale` | `string \| null` | Required on a subject link, optional on a topic–topic link | The individual link, in one readable statement. A subject link with an empty rationale is invalid and MUST be excluded with the topic. |
+| `handoff` | `{ from: string, to: string } \| null` | Required on a topic–topic link | What crosses the link. `from` is given by the source topic, `to` is received by the target topic. Both strings are required and non-empty. Optional on a subject link. |
+| `rationale` | `string` | **Required** | The individual link, in one readable statement. Empty rationale makes the link invalid. |
+| `example` | `string \| null` | Required on a topic–topic link | One concrete illustration of this pair. Empty makes the topic–topic link invalid. Omit on a subject link. |
 | `status` | `"fact" \| "derived" \| "hypothesis"` | **Required** | Separates verified links from proposed hypotheses. |
 | `provenance` | `string \| null` | Optional | Source reference supporting the link. |
 
 ### Missing data, contradictions, and epistemic rules
 
-- Unknown is NOT zero; an absent field is NOT an implicit default. Absence of a link between two topics MUST be represented as `link: null`, never filled in during exploration. Absence of a link between a topic and the subject is invalid: exclude that topic and say it was generated without a subject link.
+- Unknown is NOT zero; an absent field is NOT an implicit default. Every unordered topic pair MUST already have its link. A missing topic–topic link is a generation gap: name the two topic ids and the missing field (`rationale`, `handoff`, or `example`). The surface MUST NOT fill that gap and MUST NOT present it as a successful `link: null`. A topic with no link to the subject is excluded and disclosed.
 - If a `Link` references a missing `Finding.id`, the invalid link MUST be flagged and excluded from derived counts rather than silently repaired.
 - If two authoritative records contradict each other (e.g., conflicting attributes or duplicate IDs with different values), the contradiction MUST be surfaced and affected derived conclusions withheld.
 - Derived metrics (counts per relation type, isolated finding IDs, induced subgraph link counts, connected component count for `selected_scope`) MUST be recomputed deterministically from normalized `findings` and `links`.
@@ -119,7 +132,7 @@ Describe semantic roles and hierarchy without prescribing host-specific widget s
 3. **Pair inspector (`pair_view` instance — Layer 2):**
    - The default pair is the subject and the first topic, so the first reading is that topic's link to the subject.
    - When one side is the subject, lead with that link's `verb` and `rationale`. That statement is the individual link. Then show the topic's `summary`, `status`, and `provenance`.
-   - When both sides are topics, show the two topics side by side. If the generation stated a link, display its `type`, `verb`, `direction`, `handoff` (if present), `rationale`, and `provenance`. If it did not, display `No recorded link` (`link: null`) and do not invent one.
+   - When both sides are topics, show the two topics side by side and lead with the declared link: `verb`, `rationale`, `handoff.from`, `handoff.to`, and `example`. If any of those is missing, say which field the generation omitted for this pair. Do not substitute `No recorded link`.
 
 4. **Continuation bar (`prompt` + `next_turn` instances — Layer 3):**
    - Display the currently selected subset (`shared.selected_scope`) with item count, a deterministic summary of the induced subgraph (internal links by type, connected components, detached items), an optional instruction input (`prompt.user_instruction`), and one explicit primary continuation trigger (`explore-selection`).
@@ -201,7 +214,7 @@ All Layer 2 interactions MUST execute deterministically on the client without tr
 | Toggle `Isolated (count)` | `graph.show_isolated_only` | Highlights findings with zero incident links. |
 | Toggle `Show hypotheses` (only rendered if hypothesis items/links exist) | `graph.show_hypotheses` | Shows or hides records where `status == "hypothesis"` and recomputes displayed counts separately from verified facts. |
 | Click a link | `shared.focused_pair` | Sets `focused_pair` to `[link.source_id, link.target_id]` and updates `pair_view` immediately. |
-| Select finding A then finding B for inspection | `shared.focused_pair` | Sets `focused_pair` to `[A, B]` (even if no link connects them) and opens the aligned pair view with explicit `link: null` when unlinked. |
+| Select topic A then topic B for inspection | `shared.focused_pair` | Sets `focused_pair` to `[A, B]` and opens the declared topic–topic link (`rationale`, `handoff`, `example`). A missing link is shown as a generation gap for that pair, not as `link: null`. |
 | Check / uncheck finding for next turn (from graph or pair view) | `shared.selected_scope` | Adds or removes the finding ID in `selected_scope`, recomputes induced subgraph counts (`internal_links_by_type`, `connected_components`, `detached_ids`), and updates the continuation summary. |
 | Quick action `Add pair to selection` (in `pair_view`) | `shared.selected_scope` | Adds both IDs of `shared.focused_pair` to `selected_scope` (deduplicated). |
 | Edit instruction field | `prompt.user_instruction` | Updates optional next-turn instruction text locally; clears prior validation error when input becomes valid. |
@@ -316,7 +329,7 @@ Prefer the highest feasible level supported by the host. Briefly disclose any de
 
 | Missing capability | Faithful fallback | Conformance impact |
 | --- | --- | --- |
-| Visual rendering (L1) | Structured Markdown tables: (1) Findings grouped by `group` with `id`, `status`, `summary`, `attributes`, `provenance`; (2) Explicit counts per link `type` and isolated finding count; (3) Typed link table with `source`, `verb`, `target`, `type`, `handoff`, `provenance`; (4) Explicit list of isolated findings and notable unlinked pairs. | L0 at most on visual axis; L1 not satisfied. |
+| Visual rendering (L1) | Structured Markdown tables: (1) The subject; (2) Topics with `id`, `status`, `summary`, `attributes`, `provenance`; (3) Subject links with `verb` and `rationale`; (4) One row per topic pair with `verb`, `rationale`, `handoff`, and `example`, plus any pair whose row is missing. | L0 at most on visual axis; L1 not satisfied. |
 | Local interaction (L2) | Static visual (or L0 tables) accompanied by one pre-rendered default pair comparison (if a primary link exists) and explicit instructions for which pairs or subsets the user may inspect next. | L2 not satisfied. |
 | Native continuation (L3) | Provide a ready-to-copy continuation block pre-filled with the actual selected IDs (or clearly named candidate subsets if L2 is also absent) and the user's instruction, instructing the user how to send it manually. | L3 not satisfied (manual follow-up does not pass L3). |
 | Shared state across components | Render scoped independent controls per view, restrict `explore-selection` to the state actually accessible to its owner, and disclose the lack of cross-view synchronization. | Composite synchronization (`CMP-01`) not satisfied. |

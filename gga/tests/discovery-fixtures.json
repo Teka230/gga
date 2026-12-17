@@ -140,11 +140,11 @@
   {
     "id": "D17",
     "closed": true,
-    "request": "Open this subject into linked topics and let me read each topic's link to it.",
+    "request": "Open this subject into topics and give me a declared link for every pair.",
     "candidate_patterns": [
       "linked-findings-explorer"
     ],
-    "expected": "One subject, one stated link per topic. Wait for explicit activation."
+    "expected": "One subject link per topic, and one declared link for every topic pair. Wait for explicit activation."
   },
   {
     "id": "D18",
