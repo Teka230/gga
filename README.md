@@ -13,7 +13,7 @@ GGA guides the design of the user-facing response. Domain facts, calculations, p
 | Foundation | Location | Role |
 | --- | --- | --- |
 | GGA Specification | [`gga/SPECIFICATION.md`](gga/SPECIFICATION.md) | Normative contract, version 0.3.0 |
-| GGA Core Library | [`gga/patterns/`](gga/patterns) | 24 Core patterns plus the optional Prompt Wheel |
+| GGA Core Library | [`gga/patterns/`](gga/patterns) | 24 Core patterns plus optional Prompt Wheel and [Linked Findings Explorer](gga/patterns/linked-findings-explorer/GGA.md) |
 | GGA Skill | [`gga/SKILL.md`](gga/SKILL.md) | Portable skill entry point, package 0.1.0 |
 
 The [Workflow Library](workflows/README.md) is an optional set of declarative progressions. The skill, the specification, and the Core patterns work without it. A workflow does not turn GGA into a process engine.
@@ -56,7 +56,7 @@ GitHub Actions runs the same command on `main`. That check confirms the files. I
 gga/                         Skill package and Core Library
   SKILL.md                   Progressive entry point
   SPECIFICATION.md           Canonical specification v0.3.0
-  CATALOG.md                 24 Core patterns and Prompt Wheel
+  CATALOG.md                 24 Core patterns and two optional extensions
   patterns/<slug>/           GGA.md, fixture.json, conformance.md
   references/                Selection, composition, continuation, host policy
   tests/                     Discovery fixtures

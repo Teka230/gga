@@ -1,0 +1,179 @@
+{
+  "fixture_id": "linked-findings-explorer-001",
+  "source": "synthetic closed benchmark",
+  "source_id": "synthetic-records-v1",
+  "surface_id": "findings-turn-01",
+  "revision": 1,
+  "findings": [
+    {
+      "id": "item-a",
+      "label": "Index",
+      "group": "intake",
+      "summary": "Lists incoming records.",
+      "attributes": {
+        "entries": 12
+      },
+      "status": "fact",
+      "provenance": "card-a"
+    },
+    {
+      "id": "item-b",
+      "label": "Reader",
+      "group": "intake",
+      "summary": "Reads indexed records.",
+      "attributes": {
+        "entries": 12
+      },
+      "status": "fact",
+      "provenance": "card-b"
+    },
+    {
+      "id": "item-c",
+      "label": "Labels",
+      "group": "intake",
+      "summary": "Describes record labels.",
+      "attributes": {
+        "entries": null
+      },
+      "status": "fact",
+      "provenance": "card-c"
+    },
+    {
+      "id": "item-d",
+      "label": "Checklist",
+      "group": "review",
+      "summary": "Lists review steps.",
+      "attributes": {
+        "entries": 4
+      },
+      "status": "fact",
+      "provenance": "card-d"
+    },
+    {
+      "id": "item-e",
+      "label": "Notes",
+      "group": "review",
+      "summary": "Captures review comments.",
+      "attributes": {
+        "entries": 0
+      },
+      "status": "fact",
+      "provenance": "card-e"
+    },
+    {
+      "id": "item-f",
+      "label": "Register",
+      "group": "archive",
+      "summary": "Lists retained records.",
+      "attributes": {
+        "entries": 3
+      },
+      "status": "fact",
+      "provenance": "card-f"
+    },
+    {
+      "id": "item-g",
+      "label": "Summary",
+      "group": "archive",
+      "summary": "Summarizes comments.",
+      "attributes": {
+        "entries": 2
+      },
+      "status": "fact",
+      "provenance": "card-g"
+    },
+    {
+      "id": "item-h",
+      "label": "Glossary",
+      "group": "archive",
+      "summary": "Defines archive terms.",
+      "attributes": {
+        "entries": 6
+      },
+      "status": "fact"
+    },
+    {
+      "id": "item-i",
+      "label": "Sample",
+      "group": null,
+      "summary": "Select every finding before continuing.",
+      "attributes": {
+        "entries": 1
+      },
+      "status": "fact",
+      "provenance": "card-i"
+    }
+  ],
+  "links": [
+    {
+      "id": "edge-1",
+      "source_id": "item-a",
+      "target_id": "item-b",
+      "type": "flow",
+      "direction": "directed",
+      "verb": "feeds",
+      "status": "fact",
+      "provenance": "relation-1"
+    },
+    {
+      "id": "edge-2",
+      "source_id": "item-a",
+      "target_id": "item-d",
+      "type": "complement",
+      "direction": "undirected",
+      "verb": "complements",
+      "status": "fact",
+      "provenance": "relation-2"
+    },
+    {
+      "id": "edge-3",
+      "source_id": "item-b",
+      "target_id": "item-c",
+      "type": "overlap",
+      "direction": "undirected",
+      "verb": "overlaps",
+      "status": "fact",
+      "provenance": "relation-3"
+    },
+    {
+      "id": "edge-4",
+      "source_id": "item-d",
+      "target_id": "item-e",
+      "type": "flow",
+      "direction": "directed",
+      "verb": "feeds",
+      "status": "fact",
+      "provenance": "relation-4"
+    },
+    {
+      "id": "edge-5",
+      "source_id": "item-e",
+      "target_id": "item-g",
+      "type": "flow",
+      "direction": "directed",
+      "verb": "feeds",
+      "status": "fact",
+      "provenance": "relation-5"
+    },
+    {
+      "id": "edge-6",
+      "source_id": "item-g",
+      "target_id": "item-f",
+      "type": "complement",
+      "direction": "undirected",
+      "verb": "complements",
+      "status": "fact",
+      "provenance": "relation-6"
+    },
+    {
+      "id": "edge-7",
+      "source_id": "item-c",
+      "target_id": "item-e",
+      "type": "overlap",
+      "direction": "undirected",
+      "verb": "overlaps",
+      "status": "hypothesis",
+      "provenance": "relation-7"
+    }
+  ]
+}

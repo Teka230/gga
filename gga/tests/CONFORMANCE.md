@@ -19,5 +19,7 @@ Candidates are illustrative, alternative faithful patterns allowed. Test with sa
 | D14 | Map with unknown shot coordinates | No fabricated map |
 | D15 | Business skill provides exact values and asks for visual | Preserve business facts |
 | D16 | Missing pattern dependency | Disclose; use faithful fallback |
+| D17 | Inspect these linked findings in pairs and keep a subset for my next question. | Keep inspection separate from selection. Wait for explicit activation. |
+| D18 | List these unrelated labels in order: Cedar, Ash, Pine. | Use prose or a plain list. Do not trigger linked-findings-explorer. |
 
 Host outcomes unverified. Run inherited pattern tests as applicable.
