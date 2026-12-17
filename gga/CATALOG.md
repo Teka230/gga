@@ -59,4 +59,4 @@
 | Pattern | Minimum | Target | Purpose |
 |---|---|---|---|
 | prompt-wheel | L2 | L3 | Compose independent prompt dimensions before explicit execution. |
-| linked-findings-explorer | L1 | L3 | Explore linked findings locally and select a subset for the next turn. |
+| linked-findings-explorer | L1 | L3 | Generate topics for one subject and explore each topic's stated link to it. |

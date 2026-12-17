@@ -140,11 +140,11 @@
   {
     "id": "D17",
     "closed": true,
-    "request": "Inspect these linked findings in pairs and keep a subset for my next question.",
+    "request": "Open this subject into linked topics and let me read each topic's link to it.",
     "candidate_patterns": [
       "linked-findings-explorer"
     ],
-    "expected": "Keep inspection separate from selection. Wait for explicit activation."
+    "expected": "One subject, one stated link per topic. Wait for explicit activation."
   },
   {
     "id": "D18",

@@ -1,7 +1,7 @@
 ---
 name: linked-findings-explorer
 version: "0.3.0"
-description: Explore linked agent findings locally, inspect pairs (linked or unlinked), and select a verified subset with optional instruction for the next model turn.
+description: Generate topics for one subject, then explore each topic's stated link to that subject and select a subset for the next turn.
 type: composite
 conformance:
   minimum: L1
@@ -19,15 +19,17 @@ uses:
 
 ## Purpose
 
-Provide a structured three-layer reading and continuation surface for any agent turn that returns multiple findings connected by explicit relationships:
+This composite is the reading surface for one generation about one subject.
 
-1. **Observe findings and links (L0–L1):** Show the findings discovered in the current turn, their groupings, their typed relationships, counts per relationship type, and isolated findings.
-2. **Explore links and pairs locally (L2):** Let the user filter by relationship type or group and inspect any pair of findings side by side—whether a relationship exists or not—without triggering a new model call.
-3. **Select for the next turn (L3):** Let the user assemble a deliberate subset of findings, attach an optional follow-up instruction, and launch the next model turn with the actual captured state.
+The producing turn states the subject, the topics it generates from that subject, and the individual link that ties each topic to the subject. The surface then lets the reader explore those links locally and carry a chosen subset into the next turn.
 
-This composite governs presentation, local exploration, and state projection only. Domain facts, source retrieval, ranking formulas, permissions, and external actions remain with the caller or business Skill. No custom MCP server, external application, or proprietary renderer is required.
+1. **Read the subject and its links (L0–L1):** Show the subject once, each generated topic, and the link that attaches that topic to the subject (`verb` and `rationale`). Count topics, subject links, and any extra topic–topic links separately. A topic with no link to the subject is excluded and disclosed. It is not an isolated part of the subject.
+2. **Explore the links (L2):** Open a topic to read its link to the subject. Open two topics to read a topic–topic link when the generation stated one, or an explicit `link: null` when it did not. Exploration does not call the model and does not invent a link.
+3. **Continue (L3):** Select topics. The subject stays the context of the submission. Attach an optional instruction and launch the next turn with the captured links.
 
-Use this composite when the value of an agent response lies in understanding how multiple findings relate, overlap, or leave gaps, and when the user is expected to narrow or recombine findings across turns. Do not use it for a single finding, an unlinked flat list better served by prose or `metric-table`, or a pure one-shot factual answer.
+The composite governs that generation's presentation, local exploration, and state projection. It does not retrieve domain evidence, rank topics, or perform external actions. A generated statement is `derived` unless its provenance supports `fact`. No custom MCP server or proprietary renderer is required.
+
+Use it when a response should open a subject into topics and let the user read how each topic attaches to that subject. Do not use it for a single answer, an unlinked list, or a corpus that is not one generation about one subject.
 
 ---
 
@@ -42,11 +44,20 @@ All records MUST be normalized by stable string `id` before display. Positional 
 | `surface_id` | `string` | Optional | Stable identifier for the rendered surface. Omit if unavailable; MUST NOT be fabricated as a persistence claim. |
 | `revision` | `integer \| string` | Optional | Version of the source snapshot when supplied by the caller. Omit if unavailable. |
 | `source_id` | `string` | Optional | Identifier of the upstream corpus, tool run, or card set. |
-| `findings` | `Finding[]` | **Required** | Non-empty list of distinct items (unique `id`). |
-| `links` | `Link[]` | **Required** | May be empty (`[]`). Every `source_id` and `target_id` MUST resolve to a valid `Finding.id`. |
+| `subject` | `Subject` | **Required** | The single subject of this generation. |
+| `findings` | `Finding[]` | **Required** | The generated topics. Distinct `id`s. MUST NOT reuse `subject.id`. Empty means the generation produced no topic: disclose that and do not draw the subject as if it had links. |
+| `links` | `Link[]` | **Required** | Every topic MUST have at least one link whose ends are `subject.id` and that topic's `id`. That link's `rationale` is required and is the individual link to the subject. Other links may join two topics only when the generation stated them. Every endpoint MUST be `subject.id` or a `Finding.id`. |
 | `relation_types` | `RelationType[]` | Optional | Explicit taxonomy of allowed link types. If omitted, derived strictly from the distinct `type` values present in `links`. |
 | `groups` | `Group[]` | Optional | Domain, theme, or cluster metadata referenced by `Finding.group`. |
 | `turn_context` | `object` | Optional | Read-only summary of the prior turn intent or upstream filter that produced `findings`. |
+
+#### `Subject` record
+
+| Field | Type | Required | Constraints & semantics |
+|---|---|---|---|
+| `id` | `string` | **Required** | Stable identifier of the subject. Never reused as a topic `id`. |
+| `label` | `string` | **Required** | Short name of the subject. |
+| `statement` | `string` | **Required** | The subject as stated for this generation. This is not a topic and not a link. |
 
 #### `Finding` record
 
@@ -67,19 +78,19 @@ All records MUST be normalized by stable string `id` before display. Positional 
 | Field | Type | Required | Constraints & semantics |
 |---|---|---|---|
 | `id` | `string` | **Required** | Stable unique identifier. |
-| `source_id` | `string` | **Required** | Must match a `Finding.id`. |
-| `target_id` | `string` | **Required** | Must match a `Finding.id`. Self-links MUST be flagged unless explicitly permitted by the domain. |
+| `source_id` | `string` | **Required** | `subject.id` or a `Finding.id`. |
+| `target_id` | `string` | **Required** | `subject.id` or a `Finding.id`. Self-links MUST be flagged unless explicitly permitted by the domain. A link from a topic to itself is not a subject link. |
 | `type` | `string` | **Required** | Relationship category (e.g., `flow`, `complement`, `overlap`, `contradicts`, `depends_on`). |
 | `direction` | `"directed" \| "undirected"` | **Required** | Determines arrow vs. bidirectional encoding. |
 | `verb` | `string` | **Required** | Active short predicate describing the relation (e.g., `feeds`, `complements`, `overlaps`). |
 | `handoff` | `{ from?: string, to?: string } \| null` | Optional | Explicit alignment between source output and target input when applicable. |
-| `rationale` | `string \| null` | Optional | Brief explanation of why the link exists. |
+| `rationale` | `string \| null` | Required on a subject link, optional on a topic–topic link | The individual link, in one readable statement. A subject link with an empty rationale is invalid and MUST be excluded with the topic. |
 | `status` | `"fact" \| "derived" \| "hypothesis"` | **Required** | Separates verified links from proposed hypotheses. |
 | `provenance` | `string \| null` | Optional | Source reference supporting the link. |
 
 ### Missing data, contradictions, and epistemic rules
 
-- Unknown is NOT zero; an absent field is NOT an implicit default; absence of a link between two findings MUST be represented explicitly as `link: null`, never silently dropped or replaced by an invented link.
+- Unknown is NOT zero; an absent field is NOT an implicit default. Absence of a link between two topics MUST be represented as `link: null`, never filled in during exploration. Absence of a link between a topic and the subject is invalid: exclude that topic and say it was generated without a subject link.
 - If a `Link` references a missing `Finding.id`, the invalid link MUST be flagged and excluded from derived counts rather than silently repaired.
 - If two authoritative records contradict each other (e.g., conflicting attributes or duplicate IDs with different values), the contradiction MUST be surfaced and affected derived conclusions withheld.
 - Derived metrics (counts per relation type, isolated finding IDs, induced subgraph link counts, connected component count for `selected_scope`) MUST be recomputed deterministically from normalized `findings` and `links`.
@@ -95,7 +106,9 @@ Describe semantic roles and hierarchy without prescribing host-specific widget s
    - Distinguish verified facts from hypotheses in both legend and item/link badges.
 
 2. **Relationship view (`graph` instance — Layer 1):**
-   - Group findings visibly by `group` when `group` is present (e.g., cluster envelopes or clearly separated regions).
+   - Render the subject as the single root, visually distinct from topics (a different shape, not a different color alone). Layout stays topological: no numeric distance between the subject and a topic.
+   - Draw each topic's subject link with its `verb` on the edge. Opening a topic shows that subject link before any topic–topic link.
+   - Group topics by `group` when `group` is present (e.g., cluster envelopes or clearly separated regions).
    - If `coordinates` are absent, layout MUST be treated as **topological only** (no quantitative axis ticks, no implied numeric distance scale). If `coordinates` are provided, axes MUST display their declared labels and units.
    - Every distinct relationship `type` MUST be visually unmistakable using **non-color-only encoding**: distinct stroke style (solid, dashed, dotted), distinct endpoint markers (directional arrowhead for `directed`, symmetric endpoints for `undirected`), and readable predicate (`verb`) labels on focus or filter.
    - Hypothesis links (`status: "hypothesis"`) MUST remain visually distinct from verified links (`status: "fact"`).
@@ -104,9 +117,9 @@ Describe semantic roles and hierarchy without prescribing host-specific widget s
    - Maintain legibility on narrow screens (allow stacked or tabbed layout between graph, pair inspector, and continuation panel rather than shrinking labels below readability).
 
 3. **Pair inspector (`pair_view` instance — Layer 2):**
-   - Display the two findings in `shared.focused_pair` side by side with aligned `group`, `summary`, `attributes`, `status`, and `provenance`.
-   - When one or more links connect the pair, prominently display the link `type`, `verb`, `direction`, `handoff` (if present), `rationale`, and `provenance`.
-   - When **no link exists** between the two findings, explicitly display `No recorded link` (`link: null`), state whether they share a `group`, and keep their comparable `attributes` aligned so the user can judge whether the pair is an independent satellite, a potential overlap, or a gap—without fabricating a link or an unsupported diagnosis.
+   - The default pair is the subject and the first topic, so the first reading is that topic's link to the subject.
+   - When one side is the subject, lead with that link's `verb` and `rationale`. That statement is the individual link. Then show the topic's `summary`, `status`, and `provenance`.
+   - When both sides are topics, show the two topics side by side. If the generation stated a link, display its `type`, `verb`, `direction`, `handoff` (if present), `rationale`, and `provenance`. If it did not, display `No recorded link` (`link: null`) and do not invent one.
 
 4. **Continuation bar (`prompt` + `next_turn` instances — Layer 3):**
    - Display the currently selected subset (`shared.selected_scope`) with item count, a deterministic summary of the induced subgraph (internal links by type, connected components, detached items), an optional instruction input (`prompt.user_instruction`), and one explicit primary continuation trigger (`explore-selection`).
@@ -212,7 +225,7 @@ Immutable authoritative inputs (`findings`, `links`, `groups`) MUST remain separ
 
 | Field | Scope | Owner | Type | Default | Constraints & semantics |
 | --- | --- | --- | --- | --- | --- |
-| `focused_pair` | `shared` | `graph` | `[string, string] \| null` | First valid link pair if `links` non-empty, else `null` | Two distinct valid `Finding.id` values, or `null` (no pair focused). Never `[]`. |
+| `focused_pair` | `shared` | `graph` | `[string, string] \| null` | `[subject.id, first topic id]` when a valid subject link exists, else `null` | The subject id and a topic id, or two topic ids. Never `[]`. |
 | `selected_scope` | `shared` | `graph` | `string[]` | `[]` (or caller-provided initial scope if explicitly declared) | Unique valid `Finding.id` values. `[]` means empty selection (distinct from `null` / unknown). |
 | `active_filters` | `shared` | `graph` | `{ relation_types: string[], groups: string[] }` | `{ relation_types: [], groups: [] }` | Empty array means "all included (no filter active)". Values MUST belong to declared types/groups. |
 | `highlight_mode` | `local` | `graph` | `"all" \| "focused" \| "scope"` | `"all"` | Controls visual emphasis only; does not alter counts or selection. |
