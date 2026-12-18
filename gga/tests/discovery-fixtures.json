@@ -18,12 +18,12 @@
   {
     "id": "D03",
     "closed": true,
-    "request": "Estimate area 25 m\u00b2 at 30 EUR/m\u00b2; allow changes",
+    "request": "Estimate area 25 m² at 30 EUR/m²; allow changes",
     "candidate_patterns": [
       "parameter-editor",
       "scenario-simulator"
     ],
-    "expected": "Local recalculation; 52 m\u00b2 => 1560 EUR"
+    "expected": "Local recalculation; 52 m² => 1560 EUR"
   },
   {
     "id": "D04",
@@ -136,5 +136,21 @@
     "request": "Missing pattern dependency",
     "candidate_patterns": [],
     "expected": "Disclose; use faithful fallback"
+  },
+  {
+    "id": "D17",
+    "closed": true,
+    "request": "Open this subject into topics and give me a declared link for every pair.",
+    "candidate_patterns": [
+      "linked-findings-explorer"
+    ],
+    "expected": "One subject link per topic, and one declared link for every topic pair. Wait for explicit activation."
+  },
+  {
+    "id": "D18",
+    "closed": true,
+    "request": "List these unrelated labels in order: Cedar, Ash, Pine.",
+    "candidate_patterns": [],
+    "expected": "Use prose or a plain list. Do not trigger linked-findings-explorer."
   }
 ]

@@ -26,6 +26,7 @@ Use the user intent, data shape and likely next task. A pattern earns its place 
 | constraints/preferences | constraint-builder | hard vs soft explicit |
 | review existing proposal | review-board | exact revision, changes and source |
 | explicit approval | approval-gate | decision scope and revision, no implicit consent |
+| open one subject into topics and read the link of every pair | linked-findings-explorer | one subject link per topic, one declared topic–topic link per pair, with rationale, handoff, and example |
 | independent prompt dimensions | prompt-wheel | explicit options and preview, separate Run |
 ## Negative examples
 Simple translation, spelling correction, arithmetic with a single result, direct fact with no meaningful interaction: answer directly unless user asks for an interactive surface. Never add sliders merely for decoration. Avoid follow-up options when the task is fully satisfied and no valuable continuation exists.

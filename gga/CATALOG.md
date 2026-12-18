@@ -55,4 +55,8 @@
 | approval-gate | L0 | L3 | Capture explicit decision on a specific proposal |
 
 ## Optional extension
+
+| Pattern | Minimum | Target | Purpose |
+|---|---|---|---|
 | prompt-wheel | L2 | L3 | Compose independent prompt dimensions before explicit execution. |
+| linked-findings-explorer | L1 | L3 | Generate topics for one subject and a declared link for every topic pair. |
