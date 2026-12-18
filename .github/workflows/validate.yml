@@ -29,5 +29,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Test semantic validators
+        run: python3 tools/test_validate_gga.py
+
       - name: Validate declarative contracts
         run: python3 tools/validate_gga.py

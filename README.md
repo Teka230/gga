@@ -42,13 +42,14 @@ L0 Semantic, L1 Visual, L2 Local interaction, and L3 Contextual inference are de
 
 ## Validate the contracts
 
-The structural validator checks frontmatter, required sections, relative dependencies, catalog membership, discovery fixtures, and workflow pins. It uses the Python standard library and does not call a model or a host.
+The validator checks frontmatter, required sections, relative dependencies, catalog membership, discovery fixtures, workflow pins, and the Linked Findings Explorer subject/pair-link invariants. Unit tests cover valid fixtures and rejected omissions, duplicates, unknown endpoints, and incomplete links. It uses the Python standard library and does not call a model or a host.
 
 ```bash
+python3 tools/test_validate_gga.py
 python3 tools/validate_gga.py
 ```
 
-GitHub Actions runs the same command on `main`. That check confirms the files. It does not certify a rendered experience.
+GitHub Actions runs the same commands on `main` and eligible pull requests. These checks confirm the files and fixture semantics. They do not certify a rendered experience.
 
 ## Layout
 
@@ -62,7 +63,8 @@ gga/                         Skill package and Core Library
   tests/                     Discovery fixtures
 workflows/                   Optional Workflow Library v0.1.0
 docs/LEVELS.md               L0–L3 guide
-tools/validate_gga.py        Structural contract validator
+tools/validate_gga.py        Structural and semantic contract validator
+tools/test_validate_gga.py   Semantic validator regression tests
 ```
 
 ## Boundaries

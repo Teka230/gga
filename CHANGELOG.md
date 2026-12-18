@@ -2,6 +2,17 @@
 
 This repository follows the skill package version. Specification and pattern contracts keep the version declared in their own files.
 
+## Unreleased
+
+### Added
+
+- Optional Linked Findings Explorer composite with a complete revision 2 synthetic fixture and 16 evaluator checks.
+- Semantic validation for subject and topic-pair link invariants, with 12 regression tests.
+
+### Changed
+
+- GitHub Actions runs the regression tests before contract validation on `main` and eligible pull requests.
+
 ## 0.1.0 — 2026-12-15
 
 ### Added

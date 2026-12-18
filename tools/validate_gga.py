@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Structural validator for GGA declarative contracts.
+"""Structural and semantic validator for GGA declarative contracts.
 
 Checks Markdown/YAML frontmatter, required sections, relative references,
-catalog membership, discovery fixtures, and the optional workflow library.
-It does not execute a model, render a host UI, or certify L0–L3 behavior.
-Python standard library only.
+catalog membership, discovery fixtures, workflow pins, and the Linked Findings
+Explorer subject/pair-link invariants. It does not execute a model, render a
+host UI, or certify L0–L3 behavior. Python standard library only.
 """
 
 from __future__ import annotations
 
+from itertools import combinations
 import json
 import re
 import sys
@@ -16,7 +17,8 @@ from pathlib import Path
 
 LEVELS = ("L0", "L1", "L2", "L3")
 LEVEL_INDEX = {level: index for index, level in enumerate(LEVELS)}
-OPTIONAL_PATTERNS = {"prompt-wheel", "linked-findings-explorer"}
+LINKED_FINDINGS_PATTERN = "linked-findings-explorer"
+OPTIONAL_PATTERNS = {"prompt-wheel", LINKED_FINDINGS_PATTERN}
 PATTERN_TYPES = {"primitive", "pattern", "composite"}
 PATTERN_SECTIONS = (
     "Purpose",
@@ -259,6 +261,163 @@ def parse_catalog(text: str) -> tuple[list[str], list[str]]:
     return core, optional
 
 
+def _nonempty_string(value) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _valid_provenance(record: dict) -> bool:
+    provenance = record.get("provenance")
+    if provenance is not None and not _nonempty_string(provenance):
+        return False
+    return record.get("status") != "fact" or _nonempty_string(provenance)
+
+
+def check_linked_findings_fixture(document, path: Path, report: Report) -> None:
+    """Validate the subject and complete pair-link contract of one fixture."""
+    if not isinstance(document, dict):
+        report.fail(f"{path}: fixture must be a JSON object")
+        return
+
+    subject = document.get("subject")
+    if not isinstance(subject, dict):
+        report.fail(f"{path}: subject must be an object with id, label, statement, and status")
+        subject = {}
+    for field in ("id", "label", "statement", "status"):
+        if not _nonempty_string(subject.get(field)):
+            report.fail(f"{path}: subject.{field} must be a non-empty string")
+    if subject.get("status") not in {"fact", "derived", "hypothesis", "user_input"}:
+        report.fail(f"{path}: subject has invalid status {subject.get('status')!r}")
+    if not _valid_provenance(subject):
+        report.fail(f"{path}: subject provenance must be a non-empty string when supplied and is required for fact")
+    subject_id = subject.get("id") if _nonempty_string(subject.get("id")) else None
+
+    for field in ("surface_id", "source_id"):
+        if field in document and not _nonempty_string(document.get(field)):
+            report.fail(f"{path}: {field} must be a non-empty string when supplied")
+    revision = document.get("revision")
+    if revision is not None and (isinstance(revision, bool) or not isinstance(revision, (int, str))):
+        report.fail(f"{path}: revision must be an integer or string when supplied")
+
+    findings = document.get("findings")
+    links = document.get("links")
+    if not isinstance(findings, list) or not isinstance(links, list):
+        report.fail(f"{path}: findings and links must be arrays")
+        return
+
+    finding_ids: list[str] = []
+    for index, finding in enumerate(findings):
+        if not isinstance(finding, dict):
+            report.fail(f"{path}: finding {index} must be an object")
+            continue
+        finding_id = finding.get("id")
+        if not _nonempty_string(finding_id):
+            report.fail(f"{path}: finding {index} has no valid id")
+            continue
+        finding_ids.append(finding_id)
+        for field in ("label", "summary", "status"):
+            if not _nonempty_string(finding.get(field)):
+                report.fail(f"{path}: finding {finding_id} has no valid {field}")
+        if finding.get("status") not in {"fact", "derived", "hypothesis", "user_input"}:
+            report.fail(f"{path}: finding {finding_id} has invalid status {finding.get('status')!r}")
+        if not _valid_provenance(finding):
+            report.fail(f"{path}: finding {finding_id} provenance must be a non-empty string when supplied and is required for fact")
+        if finding.get("group") is not None and not _nonempty_string(finding.get("group")):
+            report.fail(f"{path}: finding {finding_id} group must be a non-empty string or null")
+
+    if len(finding_ids) != len(set(finding_ids)):
+        report.fail(f"{path}: finding ids must be unique")
+    finding_id_set = set(finding_ids)
+    if subject_id and subject_id in finding_id_set:
+        report.fail(f"{path}: subject.id must not reuse a finding id")
+
+    subject_link_counts = {finding_id: 0 for finding_id in finding_ids}
+    pair_link_counts: dict[tuple[str, str], int] = {}
+    link_ids: set[str] = set()
+    valid_endpoint_ids = finding_id_set | ({subject_id} if subject_id else set())
+
+    def valid_handoff(value) -> bool:
+        return (
+            isinstance(value, dict)
+            and _nonempty_string(value.get("from"))
+            and _nonempty_string(value.get("to"))
+        )
+
+    for index, link in enumerate(links):
+        if not isinstance(link, dict):
+            report.fail(f"{path}: link {index} must be an object")
+            continue
+        link_id = link.get("id")
+        if not _nonempty_string(link_id):
+            report.fail(f"{path}: link {index} has no valid id")
+            link_id = f"index {index}"
+        elif link_id in link_ids:
+            report.fail(f"{path}: duplicate link id {link_id}")
+        else:
+            link_ids.add(link_id)
+
+        for field in ("type", "direction", "verb", "rationale", "status"):
+            if not _nonempty_string(link.get(field)):
+                report.fail(f"{path}: link {link_id} has no valid {field}")
+        if link.get("direction") not in {"directed", "undirected"}:
+            report.fail(f"{path}: link {link_id} has invalid direction {link.get('direction')!r}")
+        if link.get("status") not in {"fact", "derived", "hypothesis"}:
+            report.fail(f"{path}: link {link_id} has invalid status {link.get('status')!r}")
+        if not _valid_provenance(link):
+            report.fail(f"{path}: link {link_id} provenance must be a non-empty string when supplied and is required for fact")
+        if "handoff" in link and link.get("handoff") is not None and not valid_handoff(link.get("handoff")):
+            report.fail(f"{path}: link {link_id} has an invalid handoff")
+
+        source = link.get("source_id")
+        target = link.get("target_id")
+        if source not in valid_endpoint_ids or target not in valid_endpoint_ids:
+            report.fail(f"{path}: link {link_id} references an unknown endpoint")
+            continue
+        if source == target:
+            report.fail(f"{path}: link {link_id} is a self-link")
+            continue
+
+        is_subject_link = bool(subject_id) and ((source == subject_id) != (target == subject_id))
+        if is_subject_link:
+            topic_id = target if source == subject_id else source
+            if topic_id not in finding_id_set:
+                report.fail(f"{path}: link {link_id} must connect the subject to a finding")
+                continue
+            subject_link_counts[topic_id] += 1
+            if "example" in link:
+                report.fail(f"{path}: subject link {link_id} must omit example")
+        elif source in finding_id_set and target in finding_id_set:
+            pair = tuple(sorted((source, target)))
+            pair_link_counts[pair] = pair_link_counts.get(pair, 0) + 1
+            if not valid_handoff(link.get("handoff")):
+                report.fail(f"{path}: topic-pair link {link_id} requires handoff.from and handoff.to")
+            if not _nonempty_string(link.get("example")):
+                report.fail(f"{path}: topic-pair link {link_id} requires a non-empty example")
+        else:
+            report.fail(f"{path}: link {link_id} must connect subject-topic or two topics")
+
+    missing_subject_links = [finding_id for finding_id in finding_ids if subject_link_counts.get(finding_id, 0) == 0]
+    duplicate_subject_links = {
+        finding_id: count for finding_id, count in subject_link_counts.items() if count > 1
+    }
+    if missing_subject_links:
+        report.fail(f"{path}: missing subject links for {missing_subject_links}")
+    if duplicate_subject_links:
+        report.fail(f"{path}: duplicate subject links for {duplicate_subject_links}")
+
+    expected_pairs = set(combinations(sorted(finding_id_set), 2))
+    actual_pairs = set(pair_link_counts)
+    missing_pairs = sorted(expected_pairs - actual_pairs)
+    duplicate_pairs = {pair: count for pair, count in pair_link_counts.items() if count > 1}
+    if missing_pairs:
+        report.fail(f"{path}: missing {len(missing_pairs)} topic-pair links, starting with {missing_pairs[:5]}")
+    if duplicate_pairs:
+        report.fail(f"{path}: duplicate topic-pair links for {duplicate_pairs}")
+
+    expected_total = len(finding_ids) + len(expected_pairs)
+    if len(links) != expected_total:
+        report.fail(f"{path}: link count is {len(links)}, expected {expected_total}")
+
+
 def load_patterns(skill: Path, root: Path, report: Report) -> dict[str, dict]:
     patterns: dict[str, dict] = {}
     graph: dict[str, list[str]] = {}
@@ -320,9 +479,12 @@ def load_patterns(skill: Path, root: Path, report: Report) -> dict[str, dict]:
                 )
         graph[name] = resolved
         try:
-            json.loads(fixture.read_text(encoding="utf-8"))
+            fixture_document = json.loads(fixture.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             report.fail(f"{fixture}: {exc}")
+        else:
+            if name == LINKED_FINDINGS_PATTERN:
+                check_linked_findings_fixture(fixture_document, fixture, report)
         if conformance.is_file() and not conformance.read_text(encoding="utf-8").strip():
             report.fail(f"{conformance}: empty")
         patterns[name] = frontmatter
@@ -559,7 +721,7 @@ def main() -> int:
         for failure in report.failures:
             print(f"FAIL {failure}")
         return 1
-    print("PASS structural contracts")
+    print("PASS structural and semantic contracts")
     return 0
 
 
