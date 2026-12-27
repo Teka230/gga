@@ -355,8 +355,8 @@ def check_skill(root: Path, report: Report) -> dict[str, dict]:
         core, optional = parse_catalog(catalog_path.read_text(encoding="utf-8"))
     if len(core) != 24 or len(set(core)) != 24:
         report.fail(f"catalog core count is {len(core)}, expected 24 unique patterns")
-    if optional != ["prompt-wheel"]:
-        report.fail(f"catalog optional extension is {optional}, expected ['prompt-wheel']")
+    if optional != ["prompt-wheel", "response-posture-selector"]:
+        report.fail(f"catalog optional extensions are {optional}, expected prompt-wheel and response-posture-selector")
     patterns = load_patterns(skill, root, report)
     expected = set(core + optional)
     if set(patterns) != expected:
@@ -369,8 +369,8 @@ def check_skill(root: Path, report: Report) -> dict[str, dict]:
     except (OSError, json.JSONDecodeError) as exc:
         report.fail(f"{discovery_path}: {exc}")
         discovery = []
-    if not isinstance(discovery, list) or len(discovery) != 16:
-        report.fail(f"discovery fixtures count is {len(discovery) if isinstance(discovery, list) else 'invalid'}, expected 16")
+    if not isinstance(discovery, list) or len(discovery) != 18:
+        report.fail(f"discovery fixtures count is {len(discovery) if isinstance(discovery, list) else 'invalid'}, expected 18")
     seen: set[str] = set()
     for item in discovery if isinstance(discovery, list) else []:
         if not isinstance(item, dict):
@@ -547,9 +547,9 @@ def main() -> int:
     report = Report()
     patterns = check_skill(root, report)
     workflows = check_workflows(root, patterns, report)
-    core = [name for name in patterns if name != "prompt-wheel"]
+    core = [name for name in patterns if name not in {"prompt-wheel", "response-posture-selector"}]
     print(f"root: {root}")
-    print(f"patterns: {len(patterns)} ({len(core)} core + prompt-wheel)")
+    print(f"patterns: {len(patterns)} ({len(core)} core + {len(patterns) - len(core)} optional)")
     print(f"workflows: {workflows}")
     for note in report.notes:
         print(f"NOTE {note}")

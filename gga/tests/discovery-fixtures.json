@@ -136,5 +136,19 @@
     "request": "Missing pattern dependency",
     "candidate_patterns": [],
     "expected": "Disclose; use faithful fallback"
+  },
+  {
+    "id": "D17",
+    "closed": true,
+    "request": "Let me choose whether to answer my pending review as a concise summary, QA review, architecture review, or critical challenge.",
+    "candidate_patterns": ["response-posture-selector"],
+    "expected": "Offer distinct choices bound to the pending review; only the chosen posture applies to one response."
+  },
+  {
+    "id": "D18",
+    "closed": true,
+    "request": "Summarize this paragraph in two sentences.",
+    "candidate_patterns": [],
+    "expected": "Summarize directly. Do not require a posture selection."
   }
 ]

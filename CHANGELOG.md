@@ -2,6 +2,12 @@
 
 This repository follows the skill package version. Specification and pattern contracts keep the version declared in their own files.
 
+## Unreleased
+
+### Added
+
+- Optional Response Posture Selector contract, with a closed example and conformance criteria for one response.
+
 ## 0.1.0 — 2026-12-15
 
 ### Added

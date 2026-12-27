@@ -41,7 +41,7 @@ The command must exit 0. It does not render a host or certify L0–L3 behavior. 
 4. Add the slug to the matching family in [`gga/CATALOG.md`](gga/CATALOG.md).
 5. Extend the validator if the new file shape is not already accepted.
 
-Prompt Wheel remains the optional extension unless a change explicitly revises the catalog.
+Optional extensions belong in the catalog's Optional extension section and in the validator's optional pattern checks.
 
 ## Adding a workflow
 

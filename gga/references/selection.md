@@ -27,7 +27,8 @@ Use the user intent, data shape and likely next task. A pattern earns its place 
 | review existing proposal | review-board | exact revision, changes and source |
 | explicit approval | approval-gate | decision scope and revision, no implicit consent |
 | independent prompt dimensions | prompt-wheel | explicit options and preview, separate Run |
+| choose how to answer an existing request for one turn | response-posture-selector | preserve the request; apply one explicit posture only on activation |
 ## Negative examples
-Simple translation, spelling correction, arithmetic with a single result, direct fact with no meaningful interaction: answer directly unless user asks for an interactive surface. Never add sliders merely for decoration. Avoid follow-up options when the task is fully satisfied and no valuable continuation exists.
+Simple translation, spelling correction, arithmetic with a single result, direct fact with no meaningful interaction: answer directly unless user asks for an interactive surface. Never add sliders merely for decoration. Avoid follow-up options when the task is fully satisfied and no valuable continuation exists. Do not offer postures as a mandatory step for every response.
 ## Tie-break
 Prefer smallest faithful representation; default one main pattern plus optional continuation. If several are equally useful, choose the one aligned with user goal. Do not require user to know the catalog.

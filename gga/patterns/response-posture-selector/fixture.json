@@ -1,0 +1,36 @@
+{
+  "fixture_id": "response-posture-selector-001",
+  "source": "synthetic closed benchmark",
+  "surface_id": "posture-review-01",
+  "revision": 1,
+  "context_id": "review-checkout-01",
+  "request": "Review the checkout change. The supplied log shows an HTTP 500; payment status is unknown.",
+  "postures": [
+    {
+      "id": "synthesis",
+      "label": "Concise summary",
+      "description": "Lead with the conclusion and material caveats.",
+      "instruction": "Give the conclusion first and keep only decision-relevant details."
+    },
+    {
+      "id": "evidence",
+      "label": "QA and evidence",
+      "description": "Separate observations, deductions and unknowns.",
+      "instruction": "Identify the observed evidence, deductions and remaining verification gaps."
+    },
+    {
+      "id": "architecture",
+      "label": "Architecture and contracts",
+      "description": "Trace ownership and state boundaries.",
+      "instruction": "Identify component ownership, contracts and state transitions before recommending a change."
+    },
+    {
+      "id": "sparring",
+      "label": "Critical challenge",
+      "description": "Test premises and describe a concrete failure mode.",
+      "instruction": "Challenge the premises, give the strongest objection and state your verdict."
+    }
+  ],
+  "action_id": "apply-posture",
+  "scope": "next_response_only"
+}

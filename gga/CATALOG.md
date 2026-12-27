@@ -56,3 +56,4 @@
 
 ## Optional extension
 | prompt-wheel | L2 | L3 | Compose independent prompt dimensions before explicit execution. |
+| response-posture-selector | L0 | L3 | Choose how the agent handles one response while preserving the original request. |
