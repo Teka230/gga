@@ -8,6 +8,12 @@ GGA is a transversal agent skill. It improves the shape of a response when a vis
 
 GGA guides the design of the user-facing response. Domain facts, calculations, permissions, and business progression stay with the caller.
 
+## Practical guides
+
+- [Try an editable estimate](docs/QUICKSTART.md) with a copyable prompt and a manual fallback.
+- [Connect a business skill](docs/AUTHORING.md) and decide which values travel with an action.
+- [Test a host](docs/HOST-TESTING.md) with two distinct selections and a reusable evidence template.
+
 ## Foundations
 
 | Foundation | Location | Role |
